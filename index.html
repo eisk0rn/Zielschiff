@@ -103,6 +103,9 @@ main{padding:clamp(14px,2vw,28px) max(4vw,16px) 120px;max-width:1400px;margin:0 
 .tile.sel::after{content:"✓";position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:#B6FF3B;color:var(--night);font-weight:800;font-size:16px;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
 .tile.off{opacity:1}
 .star{position:absolute;top:4px;left:7px;z-index:2;font-size:24px;line-height:1;color:#FFC83D;text-shadow:0 0 6px rgba(255,180,0,.8),0 1px 0 #B8860B}
+.star{-webkit-text-stroke:1px rgba(120,80,0,.55)}
+.star.m2{color:#D3D9E1;-webkit-text-stroke:1px #6F7885;text-shadow:0 0 6px rgba(150,165,185,.8)}
+.star.m3{color:#D07A3A;-webkit-text-stroke:1px #7A3E12;text-shadow:0 0 6px rgba(208,122,58,.7)}
 .star.sm{font-size:15px;top:6px;left:9px;opacity:.85}
 .tiles.fit .star{font-size:clamp(14px,calc(var(--th)*.2),24px)}.tiles.fit .star.sm{font-size:clamp(10px,calc(var(--th)*.13),15px)}
 .tile.done .star{opacity:.15}
@@ -405,15 +408,29 @@ function sheet(html,mount){closeSheet();const b=document.createElement('div');b.
 function closeSheet(){document.querySelector('.back')?.remove()}
 function confirmSheet(title,text,okLabel,ok){sheet(`<h2>${esc(title)}</h2><p class="sub">${esc(text)}</p><div class="acts"><button class="btn ghost" data-x="no">Abbrechen</button><button class="btn warm" data-x="ok">${esc(okLabel)}</button></div>`,
  s=>{s.querySelector('[data-x=no]').onclick=closeSheet;s.querySelector('[data-x=ok]').onclick=()=>{closeSheet();ok()}})}
-/* Deutsche Meister (mini-cupper.org › Deutsche Meisterschaft; 2025/26 aus der DM-Ergebnisliste Essen) */
-const DM=[['2007/08','89','M. Ilgenstein'],['2008/09','343','G. Joost'],['2010/11','343','G. Joost'],['2011/12','265','Chr. Trömer'],['2013/14','347','M. Brändle'],['2014/15','366','G. Diederich'],['2015/16','347','M. Brändle'],['2016/17','343','G. Joost'],['2017/18','326','A. Maurer'],['2021/22','350','G. Joost'],['2022/23','350','G. Joost'],['2023/24','350','G. Joost'],['2024/25','466','G. Diederich'],['2025/26','224','M. Huchel']];
+/* Deutsche Meisterschaft, Plätze 1–3 (mini-cupper.org › Deutsche Meisterschaft; 2025/26 aus der DM-Ergebnisliste Essen) */
+const DM=[['2007/08',1,'89','M. Ilgenstein'],['2007/08',2,'343','G. Joost'],['2007/08',3,'224','M. Huchel'],['2008/09',1,'343','G. Joost'],
+ ['2010/11',1,'343','G. Joost'],['2010/11',2,'366','G. Diederich'],['2010/11',3,'376','U. Sauer'],
+ ['2011/12',1,'265','Chr. Trömer'],['2011/12',2,'326','A. Maurer'],['2011/12',3,'391','B. Blohm'],
+ ['2013/14',1,'347','M. Brändle'],['2013/14',2,'326','A. Maurer'],['2013/14',3,'343','G. Joost'],
+ ['2014/15',1,'366','G. Diederich'],['2014/15',2,'347','M. Brändle'],['2014/15',3,'326','A. Maurer'],
+ ['2015/16',1,'347','M. Brändle'],['2015/16',2,'366','G. Diederich'],['2015/16',3,'341','P. Buck'],
+ ['2016/17',1,'343','G. Joost'],['2016/17',2,'366','G. Diederich'],['2016/17',3,'347','M. Brändle'],
+ ['2017/18',1,'326','A. Maurer'],['2017/18',2,'437','J. Büchler'],['2017/18',3,'347','M. Brändle'],
+ ['2021/22',1,'350','G. Joost'],['2021/22',2,'306','M. Wollschläger'],['2021/22',3,'434','St. Bohnsack'],
+ ['2022/23',1,'350','G. Joost'],['2022/23',2,'466','G. Diederich'],['2022/23',3,'434','St. Bohnsack'],
+ ['2023/24',1,'350','G. Joost'],['2023/24',2,'312','T. Fildebrandt'],['2023/24',3,'306','M. Wollschläger'],
+ ['2024/25',1,'466','G. Diederich'],['2024/25',2,'350','G. Joost'],['2024/25',3,'224','M. Huchel'],
+ ['2025/26',1,'224','M. Huchel'],['2025/26',2,'466','G. Diederich'],['2025/26',3,'350','G. Joost']];
 const ownerOf=b=>b.loan&&b.club&&!/Ansprechpartner/.test(b.club)?b.club.split(' · ')[0]:(b.owner||b.name);
-const sameP=(full,abbr)=>{const f=String(full).toLowerCase().replace(/[^a-zäöüß .-]/g,'').trim().split(/\s+/),a=abbr.toLowerCase().replace(/troemer/,'trömer').split(/\s+/);const sur=a[a.length-1];return f[f.length-1]===sur&&f[0]?.[0]===a[0][0]};
-function stars(b){const own=ownerOf(b);const boatW=DM.filter(d=>d[1]===b.nr);const persW=b.loan?[]:DM.filter(d=>sameP(own,d[2]));
- if(persW.length)return {big:1,t:'Deutscher Meister '+persW.map(d=>d[0]).join(', ')+(boatW.length&&!boatW.every(d=>sameP(own,d[2]))?' · Boot war DM-Boot '+boatW.map(d=>d[0]).join(', '):'')};
- if(boatW.length)return {big:0,t:'Dieses Boot war Deutscher Meister '+boatW.map(d=>d[0]+' ('+d[2]+')').join(', ')};return null}
+const sameP=(full,abbr)=>{const f=String(full).toLowerCase().replace(/[^a-zäöüß .-]/g,'').trim().split(/\s+/),a=abbr.toLowerCase().split(/\s+/);const sur=a[a.length-1];return f[f.length-1]===sur&&f[0]?.[0]===a[0][0]};
+const PL={1:'Deutscher Meister',2:'Vizemeister',3:'3. Platz DM'};
+const listW=w=>[1,2,3].map(p=>{const y=w.filter(d=>d[1]===p).map(d=>d[0]);return y.length?PL[p]+' '+y.join(', '):''}).filter(Boolean).join(' · ');
+function stars(b){const own=ownerOf(b);const boatW=DM.filter(d=>d[2]===b.nr);const persW=b.loan?[]:DM.filter(d=>sameP(own,d[3]));
+ if(persW.length){const other=boatW.filter(d=>!sameP(own,d[3]));return {big:1,p:Math.min(...persW.map(d=>d[1])),t:listW(persW)+(other.length?' — dieses Boot außerdem: '+other.map(d=>PL[d[1]]+' '+d[0]+' ('+d[3]+')').join(', '):'')}}
+ if(boatW.length)return {big:0,p:Math.min(...boatW.map(d=>d[1])),t:'Dieses Boot: '+boatW.map(d=>PL[d[1]]+' '+d[0]+' ('+d[3]+')').join(', ')};return null}
 const MCZ=`<svg class="mcz" viewBox="0 0 48 32" aria-hidden="true"><path d="M2 30.5 10.8 2 19.6 26 27 2V30.5M27 2H46M27 30.5H46" fill="none" stroke="currentColor" stroke-width="4.2"/></svg>`;
-const tileHtml=(b,extra='',cls='',nc=false)=>`<button class="tile ${cls}" data-b="${b.id}" style="${vars(b)}" ${extra}>${b.loan?'<span class="lb">Leihschiff</span>':''}${nc&&b.nc?'<span class="nc">Farbe?</span>':''}${(()=>{const st=stars(b.owner?{...b,name:b.owner}:b);return st?`<span class="star${st.big?'':' sm'}" title="${esc(st.t)}" aria-label="${esc(st.t)}">★</span>`:''})()}<span class="sailp"><small>GER</small><b>${esc(b.nr)}</b></span><span class="hullp">${esc(b.name)}</span></button>`;
+const tileHtml=(b,extra='',cls='',nc=false)=>`<button class="tile ${cls}" data-b="${b.id}" style="${vars(b)}" ${extra}>${b.loan?'<span class="lb">Leihschiff</span>':''}${nc&&b.nc?'<span class="nc">Farbe?</span>':''}${(()=>{const st=stars(b.owner?{...b,name:b.owner}:b);return st?`<span class="star m${st.p}${st.big?'':' sm'}" title="${esc(st.t)}" aria-label="${esc(st.t)}">★</span>`:''})()}<span class="sailp"><small>GER</small><b>${esc(b.nr)}</b></span><span class="hullp">${esc(b.name)}</span></button>`;
 const chip=b=>`<span class="chip" style="${vars(b)}"><b>${esc(b.nr)}</b></span>`;
 const views={schnellstart:vQuick,regatten:vRegatten,meldeliste:vMelde,wettfahrt:vRace,ergebnis:vResult,boote:vBoote};
 function view(){const h=location.hash.slice(1);return views[h]?h:'regatten'}
@@ -445,7 +462,7 @@ function vRegatten(){
   <p class="note">Termine laut mini-cupper.org, Stand 03.12.2026. Fehlende Termine bitte unter Einstellungen nachtragen.</p></section>
  <section class="card"><h2>Daten sichern</h2><p class="muted" style="margin:6px 0 14px">Alles bleibt auf diesem Gerät und funktioniert ohne Internet. Speichere ab und zu eine Sicherung – damit kannst du die Daten auch auf ein anderes Tablet oder Handy übertragen.</p>
   <div class="acts"><button class="btn sm" data-a="backup">Sicherung speichern</button><button class="btn ghost sm" data-a="restore">Sicherung laden</button><button class="btn danger sm" data-a="reset">Zurücksetzen …</button></div>
-  <p class="note"><b>Version 03.12.2026 · 11</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
+  <p class="note"><b>Version 03.12.2026 · 12</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.r;save();render()});
  app.querySelector('[data-a=new]').onclick=()=>regForm();
  app.querySelector('[data-a=edit]')?.addEventListener('click',()=>regForm(reg()));
@@ -499,7 +516,7 @@ function boatForm(B,after){
  const sw=(arr,key)=>`<div class="sw" data-k="${key}">${arr.map(([n,h])=>`<button type="button" title="${n}" aria-label="${n}" data-h="${h}" style="background:${h}" aria-pressed="${(b[key]||'').toLowerCase()===h.toLowerCase()}"></button>`).join('')}${key==='hull2'?`<button type="button" title="keine" aria-label="keine zweite Farbe" data-h="" aria-pressed="${!b.hull2}" style="background:repeating-linear-gradient(45deg,#fff 0 5px,#ddd 5px 10px)"></button>`:''}<input type="color" aria-label="Eigene Farbe" value="${b[key]||'#ffffff'}"></div>`;
  sheet(`<h2>${isNew?'Neues Boot':'MC '+esc(b.nr)}</h2><p class="sub">Segelnummer und Name sind Pflicht</p>
  <form class="form" id="bf"><div class="prev"><div id="pv"></div><div class="f2" style="flex:1"><label class="fld">Segelnummer<input name="nr" required inputmode="numeric" value="${esc(b.nr)}" placeholder="z. B. 305"></label><label class="fld">Verein / Ort<input name="club" value="${esc(b.club)}"></label></div></div>
- <label class="fld">Steuermann / Steuerfrau<input name="name" required value="${esc(b.name)}"></label>${(()=>{const st=B&&stars(B);return st?`<p class="note" style="margin:0;color:#B8860B;font-weight:700">★ ${esc(st.t)}</p>`:''})()}
+ <label class="fld">Steuermann / Steuerfrau<input name="name" required value="${esc(b.name)}"></label>${(()=>{const st=B&&stars(B);return st?`<p class="note" style="margin:0;color:${['','#B8860B','#6F7885','#A0582A'][st.p]};font-weight:700">★ ${esc(st.t)}</p>`:''})()}
  <div class="fld">Rumpffarbe${sw(HULL,'hull')}</div><div class="fld">Zweite Rumpffarbe (bei mehrfarbigen Booten)${sw(HULL,'hull2')}</div><div class="fld">Farbe der Segelnummer${sw(NUMC,'num')}</div><label style="display:flex;gap:10px;align-items:center;font-weight:700;min-height:44px"><input type="checkbox" name="loan" ${b.loan?'checked':''} style="width:22px;height:22px"> Leihschiff der Klassenvereinigung</label>
  <div class="acts">${isNew?'':'<button type="button" class="btn danger" data-x="del">Löschen</button>'}<button type="button" class="btn ghost" data-x="no">Abbrechen</button><button class="btn">Speichern</button></div></form>`,
  s=>{const f=s.querySelector('#bf');const F=f.elements;const pv=()=>{b.nr=F.nr.value.trim()||'?';b.name=F['name'].value.trim()||'Name';s.querySelector('#pv').innerHTML=tileHtml({...b,id:'pv'},'tabindex="-1"')};pv();
