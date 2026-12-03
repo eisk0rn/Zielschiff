@@ -73,7 +73,7 @@ main{padding:clamp(14px,2vw,28px) max(4vw,16px) 120px;max-width:1400px;margin:0 
 .stat{background:var(--card);border-radius:14px;padding:16px 18px;border-top:3px solid var(--c,var(--cyan))}
 .stat b{font-size:34px;font-weight:800;display:block;line-height:1.1}
 .stat span{color:var(--muted);font-size:14px}
-.hero{background:var(--gradNight);color:#fff;border-radius:22px;padding:clamp(22px,3vw,36px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;position:relative;overflow:hidden}
+.hero{background:var(--gradNight);color:#fff;border-radius:22px;padding:clamp(20px,2.6vw,30px);display:grid;grid-template-columns:minmax(0,1fr);gap:28px;position:relative;overflow:hidden}
 .hero .lab{color:var(--lime)}
 .hero h1 .l2{color:var(--cyan)}
 .hero p{color:#D9DCF2;margin:10px 0 18px}
@@ -96,9 +96,9 @@ main{padding:clamp(14px,2vw,28px) max(4vw,16px) 120px;max-width:1400px;margin:0 
 .tile{position:relative;border:0;padding:0;border-radius:16px;overflow:hidden;background:var(--hull);display:grid;grid-template-rows:1fr auto;height:118px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 6px 16px rgba(20,27,43,.12);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .12s}
 .tile:active{transform:scale(.96)}
 .sailp{background:#FBFAF6;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;border-bottom:1px solid rgba(0,0,0,.1)}
-.sailp small{font-size:11px;font-weight:800;color:#8A8F9A;letter-spacing:.04em}
+.sailp .mcz{width:calc(var(--th,118px)*.2);max-width:26px;min-width:12px;height:auto;color:var(--num);margin-bottom:2px}
 .sailp b{font-size:40px;font-weight:800;color:var(--num);letter-spacing:-.02em}
-.hullp{box-shadow:inset 0 -8px 0 var(--hull2);padding-bottom:12px!important;color:var(--hink);font-size:13px;font-weight:700;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.hullp{position:relative;padding-bottom:12px!important;color:var(--hink);font-size:13px;font-weight:700;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .tile.sel::after{content:"✓";position:absolute;top:6px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--grad);color:var(--night);font-weight:800;font-size:14px;display:grid;place-items:center}
 .tile.off{opacity:.38;filter:saturate(.4)}
 .tile.done{background:light-dark(#D3D6DC,#1C2335);box-shadow:none;transform:scale(.97)}
@@ -110,11 +110,13 @@ main{padding:clamp(14px,2vw,28px) max(4vw,16px) 120px;max-width:1400px;margin:0 
 .done-card{margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-color:var(--lime)}
 .toast button{margin-left:14px;background:var(--grad);color:var(--night);border:0;border-radius:999px;padding:6px 14px;font-weight:800;min-height:36px}
 .toast{display:flex;align-items:center}
-.chip{display:inline-grid;grid-template-rows:auto 8px;width:46px;border-radius:7px;overflow:hidden;background:var(--hull);border:1px solid rgba(0,0,0,.15);flex:none;vertical-align:middle;background:linear-gradient(90deg,var(--hull) 50%,var(--hull2) 50%)}
+.chip{display:inline-grid;grid-template-rows:auto 8px;width:46px;border-radius:7px;overflow:hidden;background:var(--hull);border:1px solid rgba(0,0,0,.15);flex:none;vertical-align:middle;background:var(--h2bg)}
 .lb{position:absolute;top:6px;left:6px;background:var(--night);color:var(--lime);font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
 .nc{position:absolute;top:6px;right:6px;background:#FFE9A8;color:#6B4E00;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
 .tile.sel .nc{display:none}
 .chip b{background:#FBFAF6;color:var(--num);font-weight:800;font-size:15px;text-align:center;line-height:1.5}
+.hullp::after{content:'';position:absolute;left:0;right:0;bottom:0;height:var(--sh,8px);background:var(--h2bg)}
+.tile.done .hullp::after{opacity:.15}
 /* Wettfahrt */
 .racebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .racebar .nm{font-size:clamp(26px,3.6vw,40px);font-weight:800;letter-spacing:-.02em;padding:0 6px;min-width:6ch}
@@ -139,7 +141,6 @@ main{padding:clamp(14px,2vw,28px) max(4vw,16px) 120px;max-width:1400px;margin:0 
 .tiles.fit .tile{height:var(--th)}
 .tiles.fit .lb{display:none}
 .tiles.fit .sailp b{font-size:clamp(18px,calc(var(--th)*.36),44px)}
-.tiles.fit .sailp small{font-size:clamp(8px,calc(var(--th)*.09),11px)}
 .tiles.fit .hullp{font-size:clamp(10px,calc(var(--th)*.11),13px);padding:clamp(2px,calc(var(--th)*.04),6px) 6px;padding-bottom:calc(clamp(2px,calc(var(--th)*.04),6px) + 8px)!important}
 .coded{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .cchip{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:5px 12px 5px 5px;font-weight:800;font-size:14px;min-height:44px}
@@ -170,12 +171,29 @@ table.res{border-collapse:separate;border-spacing:0;width:100%;background:var(--
 .res td.net{font-weight:800;font-size:17px}
 .res tr.top3 td.pl{color:var(--violet)}
 :root[data-theme=dark] .res tr.top3 td.pl{color:var(--lime)}
+/* Schnellstart-Panel (Neon-Pink) */
+.neon{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 24px;text-decoration:none;color:#fff;background:radial-gradient(120% 160% at 0% 0%,#FF6FB5 0%,#FF2E93 45%,#D4157A 100%);border-radius:26px;padding:clamp(26px,4vw,44px) clamp(24px,4vw,44px);margin-bottom:22px;box-shadow:0 0 0 2px rgba(255,120,190,.9),0 0 26px rgba(255,46,147,.65),0 0 70px rgba(255,46,147,.35);transition:transform .12s}
+.neon:active{transform:scale(.985)}
+.neon .nb{font-size:clamp(38px,6vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1;text-shadow:0 0 18px rgba(255,255,255,.55)}
+.neon .nt{grid-column:1;font-size:clamp(16px,1.8vw,19px);font-weight:600;color:#FFE3F1}
+.neon .na{grid-row:1/3;grid-column:2;width:clamp(64px,8vw,88px);height:clamp(64px,8vw,88px);border-radius:50%;background:#fff;color:#D4157A;display:grid;place-items:center;font-size:clamp(30px,4vw,42px);font-weight:800;box-shadow:0 0 22px rgba(255,255,255,.6)}
 /* Suche + Schnellstart-Leiste */
 .srch{width:100%;max-width:520px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:12px 18px;font-size:16px;min-height:48px;color:var(--ink)}
 .qbar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));margin-top:22px;display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap;background:var(--night);color:#fff;border-radius:999px;padding:8px 8px 8px 22px;box-shadow:0 10px 30px rgba(20,27,43,.3);z-index:5}
 .qbar span{margin-right:auto;font-weight:700}
 .qbar .ghost{color:#fff;border-color:rgba(255,255,255,.35)}
 @media(max-width:700px){.qbar{bottom:calc(78px + env(safe-area-inset-bottom));border-radius:20px}}
+/* Starttimer */
+.tm{position:fixed;inset:0;z-index:70;background:radial-gradient(120% 90% at 50% 0%,#2A1F6E,#141B2B 70%);color:#fff;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,22px);padding:max(16px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));overflow:auto}
+.tmh{width:100%;max-width:1100px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.tmh b{font-size:22px}.tmh span{color:#C9CEEA;font-size:14px;margin-right:auto}.tmh .btn{color:#fff;border-color:rgba(255,255,255,.35)}
+.tml{display:flex;gap:10px}.chipb{min-width:96px;min-height:52px;border-radius:999px;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:800;font-size:20px}.chipb[aria-pressed=true]{background:var(--grad);color:var(--night);border-color:transparent}
+.tmd{font-size:clamp(120px,28vw,300px);font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 40px rgba(62,240,255,.35)}
+.tmd.hot{color:#FF4F9A;text-shadow:0 0 40px rgba(255,79,154,.6)}.tmd.race{color:var(--lime);text-shadow:0 0 40px rgba(182,255,59,.4)}
+.tms{font-size:20px;font-weight:700;color:#C9CEEA;margin-top:-6px}
+.tma{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}.tma .btn{min-height:68px;font-size:24px;padding:12px 36px}.tma .ghost{color:#fff;border-color:rgba(255,255,255,.35)}
+.tmgo{background:linear-gradient(90deg,#FF4F9A,#FF2E93);color:#fff;box-shadow:0 0 30px rgba(255,46,147,.55);min-width:220px}
+.tmgo.on{background:transparent;border:2px solid rgba(255,255,255,.45);box-shadow:none}
+.tmn{max-width:640px;text-align:center;color:#AEB5CC;font-size:14px}
 /* Formular */
 .form{display:grid;gap:14px}
 .f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
@@ -203,6 +221,8 @@ label.fld{display:grid;gap:5px;font-size:14px;font-weight:700;color:var(--muted)
 .note{font-size:13px;color:var(--muted);margin-top:10px}
 @keyframes up{from{transform:translateY(30px);opacity:0}}@keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1100px){.cur{display:none}nav.tabs a{padding:10px 11px;font-size:14.5px}.brand small{display:none}}
+@media(max-width:860px){.service{display:none}nav.tabs{flex-wrap:nowrap}nav.tabs a{padding:9px 9px;font-size:14px}.brand span{font-size:17px}}
 @media(max-width:700px){
  .service{display:none}
  .top{flex-wrap:wrap;gap:8px;backdrop-filter:none;background:var(--card)}
@@ -250,7 +270,8 @@ const LINEC=['#3EF0FF','#B6FF3B','#FF4F9A','#9B7BFF','#FF9A3C'];
 
 function lum(hex){const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;const f=c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4;return .2126*f(r)+.7152*f(g)+.0722*f(b)}
 const ink=hex=>lum(hex||'#ffffff')>.42?'#141B2B':'#FFFFFF';
-const vars=b=>`--hull:${b.hull};--hull2:${b.hull2||b.hull};--num:${b.num};--hink:${ink(b.hull)}`;
+const stripeBg=b=>b.stripe?`linear-gradient(90deg,${b.stripe.join(',')})`:(b.hull2||b.hull);
+const vars=b=>`--hull:${b.hull};--hull2:${b.hull2||b.hull};--h2bg:${stripeBg(b)};--sh:${b.thin?'3px':'8px'};--num:${b.num};--hink:${ink(b.hull)}`;
 
 /* ---------- Daten ---------- */
 function todayIso(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
@@ -269,8 +290,18 @@ if(S.poolV===1){const f=(nr,nm)=>S.boats.find(b=>b.nr===nr&&b.name===nm);
  const ms=f('223','Marc Schweers (alte Nr.)');if(ms)ms.name='Marc Schweers';
  const g8=f('8','Leihschiff GER 8');if(g8&&!g8.club)g8.club='privat · Martin Huchel';
  S.poolV=2;save()}
-if(S.poolV!==2){if(S.regattas.some(r=>r.sample)){S.regattas=S.regattas.filter(r=>!r.sample);S.boats=[];if(!S.regattas.some(r=>r.id===S.cur))S.cur=null}
+if((S.poolV||0)<2){if(S.regattas.some(r=>r.sample)){S.regattas=S.regattas.filter(r=>!r.sample);S.boats=[];if(!S.regattas.some(r=>r.id===S.cur))S.cur=null}
  POOL.forEach(p=>{if(!S.boats.some(b=>b.nr===p.nr&&b.name===p.name))S.boats.push({id:uid(),...p})});S.poolV=2;save()}
+/* Farben laut Arne (Fotodurchsicht 03.12.2026) */
+const FIX3=[['314','Johannes Gerkan',{hull:'#F2F2EE',hull2:'#D7263D',num:'#151515',thin:1}],['434','Steffen Bohnsack',{hull:'#F2F2EE',hull2:'',num:'#1F4FD1'}],['341','Peter Buck',{hull:'#F2F2EE',hull2:'',num:'#151515'}],
+ ['466','Gerd Diederich',{hull:'#D9DCE0',hull2:'',num:'#151515'}],['366','Manfred Brändle',{hull:'#E6E8EA',hull2:'',num:'#151515'}],['459','Angelika Diederich',{hull:'#A9D6F0',hull2:'',num:'#1F4FD1'}],
+ ['462','Karsten Bohnsack',{hull:'#D9DCE0',hull2:'',num:'#D7263D'}],['350','Günter Joost',{hull:'#1B2A6B',hull2:'',num:'#1F4FD1'}],['312','Michael Wollschläger',{hull:'#B6FF3B',hull2:'',num:'#151515'}],
+ ['431','Ralph Thiel',{hull:'#D7263D',hull2:'#151515',num:'#151515'}],['485','Jens Reimers',{hull:'#4A4F57',hull2:'#FF8A1F',num:'#FF8A1F'}],
+ ['424','Jonas Kliegis',{hull:'#F2F2EE',hull2:'',num:'#151515',stripe:['#39FF14','#FFF01F','#FF3EC8','#FFF01F','#39FF14']}]];
+const FIX4=[['237','Leihschiff Mecklenburg',{hull:'#2BB59A',hull2:'',num:'#151515'}]];
+if((S.poolV||0)<3){FIX3.forEach(([nr,nm,o])=>{const b=S.boats.find(x=>x.nr===nr&&x.name===nm);if(b){Object.assign(b,o,{nc:0});if(!o.stripe)delete b.stripe;if(!o.thin)delete b.thin}});S.poolV=3;save()}
+if(S.poolV<4){FIX4.forEach(([nr,nm,o])=>{const x=S.boats.find(y=>y.nr===nr&&y.name===nm);if(x){Object.assign(x,o,{nc:0});delete x.stripe;delete x.thin}});S.poolV=4;save()}
+
 if(!S.regattas.some(r=>r.id===S.cur)){const nx=S.regattas.filter(r=>r.date&&r.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date))[0];S.cur=nx?.id||S.regattas[0]?.id||null;save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const boat=id=>S.boats.find(b=>b.id===id);
@@ -322,7 +353,8 @@ function sheet(html,mount){closeSheet();const b=document.createElement('div');b.
 function closeSheet(){document.querySelector('.back')?.remove()}
 function confirmSheet(title,text,okLabel,ok){sheet(`<h2>${esc(title)}</h2><p class="sub">${esc(text)}</p><div class="acts"><button class="btn ghost" data-x="no">Abbrechen</button><button class="btn warm" data-x="ok">${esc(okLabel)}</button></div>`,
  s=>{s.querySelector('[data-x=no]').onclick=closeSheet;s.querySelector('[data-x=ok]').onclick=()=>{closeSheet();ok()}})}
-const tileHtml=(b,extra='',cls='',nc=false)=>`<button class="tile ${cls}" data-b="${b.id}" style="${vars(b)}" ${extra}>${b.loan?'<span class="lb">Leihschiff</span>':''}${nc&&b.nc?'<span class="nc">Farbe?</span>':''}<span class="sailp"><small>MC</small><b>${esc(b.nr)}</b></span><span class="hullp">${esc(b.name)}</span></button>`;
+const MCZ=`<svg class="mcz" viewBox="0 0 48 32" aria-hidden="true"><path d="M2 30.5 10.8 2 19.6 26 27 2V30.5M27 2H46M27 30.5H46" fill="none" stroke="currentColor" stroke-width="4.2"/></svg>`;
+const tileHtml=(b,extra='',cls='',nc=false)=>`<button class="tile ${cls}" data-b="${b.id}" style="${vars(b)}" ${extra}>${b.loan?'<span class="lb">Leihschiff</span>':''}${nc&&b.nc?'<span class="nc">Farbe?</span>':''}<span class="sailp">${MCZ}<b>${esc(b.nr)}</b></span><span class="hullp">${esc(b.name)}</span></button>`;
 const chip=b=>`<span class="chip" style="${vars(b)}"><b>${esc(b.nr)}</b></span>`;
 const views={schnellstart:vQuick,regatten:vRegatten,meldeliste:vMelde,wettfahrt:vRace,ergebnis:vResult,boote:vBoote};
 function view(){const h=location.hash.slice(1);return views[h]?h:'regatten'}
@@ -343,24 +375,32 @@ function vRegatten(){
  const rowH=r=>{const [c,t]=status(r);return `<button class="row" data-r="${r.id}"><span class="d">${esc(dateRange(r)||'–')}</span><span><span class="t">${esc(r.name)}</span><br><span class="muted" style="font-size:14px">${esc(r.venue||'')}${r.wf?' · '+r.wf+' WF geplant':''} · ${r.entries.length} Boote</span></span><span class="tag ${c}">${t}</span></button>`};
  let hero='';
  if(R){const sc=score(R);const lead=sc.rows[0];
-  hero=`<section class="hero"><div><div class="lab">Aktuelle Regatta${R.sample?' · Beispieldaten':''}</div><h1>${esc(R.name)}<span class="l2">${esc(R.venue||'Revier offen')}</span></h1>
-  <p>${esc(dateRange(R)||'Termin offen')}${R.ro?' · Wettfahrtleitung '+esc(R.ro):''}${lead&&sc.races.length?` · Es führt MC ${esc(lead.b.nr)} ${esc(lead.b.name)}`:''}</p>
-  <div class="acts"><a class="btn" href="${R.entries.length?'#wettfahrt':'#meldeliste'}">${R.entries.length?'Zur Wettfahrt':'Boote hinzufügen'}</a><a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" href="#schnellstart">Schnellstart</a><a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" href="#ergebnis">Ergebnis</a><button class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" data-a="edit">Einstellungen</button></div></div>
-  <div class="stats"><div class="stat" style="--c:#3EF0FF"><b>${R.entries.length}</b><span>Boote dabei</span></div><div class="stat" style="--c:#B6FF3B"><b>${sc.races.length}</b><span>Wettfahrten</span></div><div class="stat" style="--c:#FF4F9A"><b>${sc.nd}</b><span>Streicher</span></div></div>
-  <svg class="waves" viewBox="0 0 400 120" aria-hidden="true"><path d="M0 70q50-30 100 0t100 0 100 0 100 0" fill="none" stroke="#3EF0FF" stroke-width="3"/><path d="M0 95q50-30 100 0t100 0 100 0 100 0" fill="none" stroke="#B6FF3B" stroke-width="3"/></svg></section>`}
- app.innerHTML=`${hero}
- <div class="grid2"><section><div class="head" style="margin-bottom:12px"><h2>Kalender 2026/27</h2><div class="acts"><a class="btn sm" href="#schnellstart">Schnellstart</a><button class="btn ghost sm" data-a="new">Neue Regatta</button></div></div>
+  hero=`<section class="hero"><div><div class="lab">Aktuelle Regatta</div><h1>${esc(R.name)}<span class="l2">${esc(R.venue||'Revier offen')}</span></h1>
+  <p>${esc(dateRange(R)||'Termin offen')} · ${R.entries.length} Boote · ${sc.races.length} Wettfahrten${lead&&sc.races.length?` · Es führt MC ${esc(lead.b.nr)} ${esc(lead.b.name)}`:''}</p>
+  <div class="acts"><a class="btn" href="${R.entries.length?'#wettfahrt':'#meldeliste'}">${R.entries.length?'Zur Wettfahrt':'Boote hinzufügen'}</a><a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" href="#ergebnis">Ergebnis</a><button class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" data-a="edit">Einstellungen</button></div></div></section>`}
+ const quick=`<a class="neon" href="#schnellstart"><span class="nb">Schnellstart</span><span class="nt">Boote antippen und sofort loslegen – Training oder spontane Regatta</span><span class="na" aria-hidden="true">→</span></a>`;
+ app.innerHTML=`${quick}${hero}
+ <div class="grid2"><section><div class="head" style="margin-bottom:12px"><h2>Kalender 2026/27</h2><div class="acts"><button class="btn ghost sm" data-a="new">Neue Regatta</button></div></div>
   <div class="list">${calR.map(rowH).join('')}</div>
   ${own.length?`<h2 style="margin:28px 0 12px">Eigene Regatten &amp; Trainings</h2><div class="list">${own.map(rowH).join('')}</div>`:''}
   <p class="note">Termine laut mini-cupper.org, Stand 03.12.2026. Fehlende Termine bitte unter Einstellungen nachtragen.</p></section>
  <section class="card"><h2>Daten sichern</h2><p class="muted" style="margin:6px 0 14px">Alles bleibt auf diesem Gerät und funktioniert ohne Internet. Speichere ab und zu eine Sicherung – damit kannst du die Daten auch auf ein anderes Tablet oder Handy übertragen.</p>
-  <div class="acts"><button class="btn sm" data-a="backup">Sicherung speichern</button><button class="btn ghost sm" data-a="restore">Sicherung laden</button></div>
-  <p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
+  <div class="acts"><button class="btn sm" data-a="backup">Sicherung speichern</button><button class="btn ghost sm" data-a="restore">Sicherung laden</button><button class="btn danger sm" data-a="reset">Zurücksetzen …</button></div>
+  <p class="note"><b>Version 03.12.2026 · 5</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.r;save();render()});
  app.querySelector('[data-a=new]').onclick=()=>regForm();
  app.querySelector('[data-a=edit]')?.addEventListener('click',()=>regForm(reg()));
  app.querySelector('[data-a=backup]').onclick=()=>saveFile(`Zielschiff-Sicherung-${today()}.json`,new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
- app.querySelector('[data-a=restore]').onclick=()=>$('#fileIn').click();
+app.querySelector('[data-a=restore]').onclick=()=>$('#fileIn').click();
+ app.querySelector('[data-a=reset]').onclick=()=>sheet(`<h2>Zurücksetzen</h2><p class="sub">Tipp: Vorher „Sicherung speichern“, dann lässt sich alles wiederherstellen.</p><div class="opts">
+  <button class="opt" data-z="cur" ${R?'':'disabled'}><b>Aktuelle Regatta leeren</b><span>${R?esc(R.name)+': alle Wettfahrten löschen, Boote bleiben dabei':'keine aktive Regatta'}</span></button>
+  <button class="opt" data-z="res"><b>Alle Ergebnisse löschen</b><span>Trainings weg, Kalender leer – Bootsliste bleibt</span></button>
+  <button class="opt" data-z="all"><b>Alles auf Anfang</b><span>Wie neu installiert: Seglerpool und Kalender frisch</span></button></div>
+  <div class="acts"><button class="btn ghost" data-x="no">Abbrechen</button></div>`,sh=>{sh.querySelector('[data-x=no]').onclick=closeSheet;
+  const z=(k,t,x,fn)=>sh.querySelector(`[data-z=${k}]`).onclick=()=>confirmSheet(t,x,'Zurücksetzen',()=>{fn();save();render();toast('Zurückgesetzt')});
+  z('cur','Aktuelle Regatta leeren?','Alle Wettfahrten dieser Regatta werden gelöscht.',()=>{R.races=[];ui.ri[R.id]=0;ui.hist[R.id]=[]});
+  z('res','Alle Ergebnisse löschen?','Alle Wettfahrten, Trainings und Teilnehmerlisten werden gelöscht. Die Bootsliste bleibt.',()=>{S.regattas=S.regattas.filter(r=>r.cal);S.regattas.forEach(r=>{r.races=[];r.entries=[]});S.cur=null;ui.hist={};ui.ri={}});
+  z('all','Alles auf Anfang?','Alle Daten auf diesem Gerät werden gelöscht, auch eigene Boote und Farben.',()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()})});
 }
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -411,7 +451,7 @@ function boatForm(B,after){
    confirmSheet('Boot löschen?',inR.length?`MC ${B.nr} ist in ${inR.length} Regatta(en) gemeldet und wird dort mit allen Ergebnissen entfernt.`:`MC ${B.nr} wird aus der Bootsliste entfernt.`,'Löschen',()=>{inR.forEach(r=>unenter(r,B.id));S.boats=S.boats.filter(x=>x!==B);save();render()})});
   f.onsubmit=e=>{e.preventDefault();const nr=F.nr.value.trim().replace(/^MC\s*/i,'');
    if(S.boats.some(x=>x.nr===nr&&x!==B))toast(`Hinweis: MC ${nr} gibt es mehrfach in der Bootsliste`);
-   const o={nr,name:F['name'].value.trim(),club:F.club.value.trim(),hull:b.hull,hull2:b.hull2||'',num:b.num,loan:F.loan.checked?1:0,nc:0};
+   const o={nr,name:F['name'].value.trim(),club:F.club.value.trim(),hull:b.hull,hull2:b.hull2||'',num:b.num,loan:F.loan.checked?1:0,nc:0};if(B&&(B.hull2||'')!==o.hull2){o.stripe=undefined;o.thin=undefined}
    if(isNew){const N={id:uid(),...o};S.boats.push(N);after&&after(N)}else Object.assign(B,o);save();closeSheet();render()}});
 }
 function unenter(R,id){R.entries=R.entries.filter(x=>x!==id);R.races.forEach(r=>{r.f=r.f.filter(x=>x!==id);delete r.c[id];delete r.t[id];if(r.r)delete r.r[id]})}
@@ -481,7 +521,7 @@ function vRace(){
  const open=list.filter(b=>!r.f.includes(b.id)&&!r.c[b.id]).sort(byNr);
  const canUndo=(ui.hist[R.id]||[]).length>0;
  app.innerHTML=`<div class="racebar"><button class="btn ghost ico" data-a="prev" ${ri?'':'disabled'} aria-label="Vorherige Wettfahrt">‹</button><div class="nm">Wettfahrt ${ri+1}<small>von ${R.races.length}</small></div><button class="btn ghost ico" data-a="next" ${ri<R.races.length-1?'':'disabled'} aria-label="Nächste Wettfahrt">›</button>
- <span class="sp"></span><button class="btn ghost" data-a="undo" ${canUndo?'':'disabled'}>↶ Rückgängig</button><button class="btn ghost ico" data-a="more" aria-label="Weitere Aktionen">⋯</button><button class="btn" data-a="add">+ Neue Wettfahrt</button></div>
+ <span class="sp"></span><button class="btn warm" data-a="timer">⏱ Starttimer</button><button class="btn ghost" data-a="undo" ${canUndo?'':'disabled'}>↶ Rückgängig</button><button class="btn ghost ico" data-a="more" aria-label="Weitere Aktionen">⋯</button><button class="btn" data-a="add">+ Neue Wettfahrt</button></div>
  <div class="race"><section class="finbox"><div class="boxh" style="--c:#B6FF3B"><h3>Im Ziel</h3><span>${fin.length} von ${N}</span></div>
  <ol class="fin" id="fin">${fin.map((b,i)=>{const p=pts[b.id],rd=r.r[b.id];let g=i;while(g>0&&r.t[fin[g].id])g--;return `<li data-b="${b.id}"><span class="pl">${g+1}${p.tie?'=':''}</span>${chip(b)}<button class="nmx" data-fb="${b.id}">${esc(b.name)}</button><span class="pts">${rd?'RDG ':''}${fmt(p.p)} P.</span><button class="hdl" aria-label="Verschieben">≡</button></li>`}).join('')||'<li class="empty" style="display:block">Noch kein Boot im Ziel.<br>Tippe die Kacheln in der Reihenfolge des Zieldurchgangs.</li>'}</ol>
  ${coded.length?`<div class="coded">${coded.map(b=>`<button class="cchip" data-cb="${b.id}">${chip(b)}<i>${esc(r.c[b.id])}</i> ${fmt(pts[b.id].p)} P.</button>`).join('')}</div>`:''}</section>
@@ -493,6 +533,7 @@ function vRace(){
    return tileHtml(b)}).join('')}</div>
  <p class="hint">Antippen = im Ziel · Lange drücken = DNS, DNF, OCS … · Graue Kachel antippen = korrigieren · Im Ziel am ≡ ziehen = umsortieren</p></section></div>`;
  const go=d=>{ui.ri[R.id]=ri+d;vRace()};
+ app.querySelector('[data-a=timer]').onclick=()=>openTimer();
  app.querySelector('[data-a=prev]').onclick=()=>go(-1);
  app.querySelector('[data-a=next]').onclick=()=>go(1);
  app.querySelector('[data-a=undo]').onclick=()=>{const h=ui.hist[R.id];if(!h?.length)return;R.races=JSON.parse(h.pop());if(ui.ri[R.id]>=R.races.length)ui.ri[R.id]=R.races.length-1;save();vRace();toast('Rückgängig gemacht')};
@@ -504,7 +545,7 @@ function vRace(){
   else doAdd()};
  app.querySelector('[data-a=add]').onclick=add;app.querySelector('[data-a=add2]')?.addEventListener('click',add);
  app.querySelector('[data-a=more]').onclick=()=>sheet(`<h2>Wettfahrt ${ri+1}</h2><p class="sub">${fin.length} im Ziel · ${coded.length} mit Code · ${open.length} offen</p><div class="opts">
-  <button class="opt" data-m="dnf" ${open.length?'':'disabled'}><b>Rest als DNF</b><span>alle offenen Boote</span></button><button class="opt" data-m="clear"><b>Wettfahrt leeren</b><span>alle Einträge entfernen</span></button>
+  <button class="opt" data-m="dnf" ${open.length?'':'disabled'}><b>Rest als DNF</b><span>alle offenen Boote</span></button><button class="opt" data-m="clear"><b>Wettfahrt zurücksetzen</b><span>alle Einträge dieser Wettfahrt entfernen</span></button>
   <button class="opt" data-m="ins"><b>Wettfahrt davor einfügen</b><span>vergessene Wettfahrt nachtragen</span></button><button class="opt" data-m="del"><b>Wettfahrt löschen</b><span>auch mitten in der Serie</span></button></div><div class="acts"><button class="btn ghost" data-x="no">Schließen</button></div>`,
   s=>{s.querySelector('[data-x=no]').onclick=closeSheet;const m=k=>s.querySelector(`[data-m=${k}]`);
    m('dnf').onclick=()=>{closeSheet();mut(R,()=>open.forEach(b=>r.c[b.id]='DNF'))};
@@ -521,8 +562,7 @@ function vRace(){
   if(t.classList.contains('cdd')){codeSheet(R,r,b);return}
   if(t.classList.contains('done')){finSheet(R,r,b);return}
   if(Date.now()<(ui.lock||0))return; ui.lock=Date.now()+450;
-  mut(R,()=>{r.f.push(id);delete r.c[id]});navigator.vibrate?.(10);
-  toast(`MC ${b.nr} · Platz ${r.f.filter(x=>R.entries.includes(x)).length}`,'Rückgängig',()=>app.querySelector('[data-a=undo]')?.click())});
+  mut(R,()=>{r.f.push(id);delete r.c[id]});navigator.vibrate?.(10)});
  app.querySelectorAll('[data-fb]').forEach(x=>x.onclick=()=>finSheet(R,r,boat(x.dataset.fb)));
  app.querySelectorAll('[data-cb]').forEach(x=>x.onclick=()=>codeSheet(R,r,boat(x.dataset.cb)));
  dragList(app.querySelector('#fin'),R,r);
@@ -632,7 +672,7 @@ function xlsx(R,sc){
  const s2=[['Wettfahrt','Platz Wettfahrt','Segelnr.','Steuermann','Code','Punkte','Gestrichen'].map(v=>({v,s:1}))];
  sc.races.forEach((r,ri)=>{const rows=sc.rows.map(x=>({x,c:x.cells[ri]})).sort((a,z)=>a.c.p-z.c.p||byNr(a.x.b,z.x.b));
   rows.forEach(({x,c})=>s2.push([ri+1,c.code&&!c.rdg?'':c.p,'MC '+x.b.nr,x.b.name,c.rdg?'RDG':(c.code||''),c.p,c.drop?'ja':'']))});
- const s3=[['Segelnr.','Steuermann','Verein','Rumpffarbe','2. Rumpffarbe','Nummernfarbe','Leihschiff'].map(v=>({v,s:1})),...entriesOf(R).sort(byNr).map(b=>['MC '+b.nr,b.name,b.club||'',b.hull,b.hull2||'',b.num,b.loan?'ja':''])];
+ const s3=[['Segelnr.','Steuermann','Verein','Rumpffarbe','2. Rumpffarbe','Nummernfarbe','Leihschiff'].map(v=>({v,s:1})),...entriesOf(R).sort(byNr).map(b=>['MC '+b.nr,b.name,b.club||'',b.hull,b.stripe?'Wasserpass '+b.stripe.join(' '):(b.hull2||''),b.num,b.loan?'ja':''])];
  const W1=[7,10,22,18,...sc.races.map(()=>8),9,9];
  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><strike/><sz val="11"/><color rgb="FF8A8F9A"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF141B2B"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF141B2B"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEEBE3"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
  const sheets=[['Ergebnis',s1,W1],['Einzelergebnisse',s2,[10,14,10,22,8,8,11]],['Teilnehmer',s3,[10,22,22,12,14,14,10]]];
@@ -656,7 +696,7 @@ async function exportPdf(R,sc){
  const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
  doc.setFillColor(20,27,43);doc.rect(0,0,W,30,'F');
  const g=['#3EF0FF','#B6FF3B','#FF4F9A','#9B7BFF'];g.forEach((c,i)=>{doc.setFillColor(...hex(c));doc.rect(i*W/4,30,W/4,1.2,'F')});
- doc.setDrawColor(62,240,255);doc.setLineWidth(1.3);doc.lines([[4,-11],[3.5,8.5],[2.6,-8.5],[0,11]],14,22,[1,1],'S');doc.setDrawColor(182,255,59);doc.line(24.1,11,32,11);doc.line(24.1,22,32,22);
+ doc.setLineWidth(1.4);doc.setDrawColor(62,240,255);doc.lines([[3.40,-11.00],[3.40,9.26],[2.86,-9.26],[0,11.00]],14,22,[1,1],'S');doc.setDrawColor(182,255,59);doc.line(23.65,11.00,30.98,11.00);doc.line(23.65,22,30.98,22);
  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(R.name||'Regatta',38,15);
  doc.setFontSize(10.5);doc.setFont('helvetica','normal');doc.setTextColor(62,240,255);doc.text([dateDe(R.date),R.venue,`${sc.races.length} Wettfahrten · ${sc.nd} Streicher · ${sc.N} Boote`].filter(Boolean).join('  ·  '),38,22);
  doc.setTextColor(182,255,59);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('Mini-Cupper · Ergebnisliste',W-14,15,{align:'right'});doc.setFontSize(7.5);doc.setTextColor(201,206,218);doc.text('erstellt mit Zielschiff',W-14,21,{align:'right'});
@@ -671,11 +711,49 @@ async function exportPdf(R,sc){
    if(d.section==='body'&&d.column.index===1)d.cell.styles.cellPadding={top:2.2,bottom:2.2,left:8,right:2};
    if(d.section==='body'&&d.row.index<3&&i===0)d.cell.styles.textColor=[91,63,224]},
   didDrawCell:d=>{if(d.section==='body'&&d.column.index===1){const b=sc.rows[d.row.index].b;const x=d.cell.x+2,y=d.cell.y+d.cell.height/2-2.4;
-   doc.setFillColor(251,250,246);doc.setDrawColor(180,180,180);doc.setLineWidth(.15);doc.rect(x,y,4.4,3.2,'FD');doc.setFillColor(...hex(b.num));doc.rect(x+1.2,y+.8,2,1.6,'F');doc.setFillColor(...hex(b.hull));doc.rect(x,y+3.2,4.4,1.6,'FD');if(b.hull2){doc.setFillColor(...hex(b.hull2));doc.rect(x+2.2,y+3.2,2.2,1.6,'FD')}}}});
+   doc.setFillColor(251,250,246);doc.setDrawColor(180,180,180);doc.setLineWidth(.15);doc.rect(x,y,4.4,3.2,'FD');doc.setFillColor(...hex(b.num));doc.rect(x+1.2,y+.8,2,1.6,'F');doc.setFillColor(...hex(b.hull));doc.rect(x,y+3.2,4.4,1.6,'FD');if(b.stripe){const w=4.4/b.stripe.length;b.stripe.forEach((c,k)=>{doc.setFillColor(...hex(c));doc.rect(x+k*w,y+4.2,w,.6,'F')})}else if(b.hull2){doc.setFillColor(...hex(b.hull2));doc.rect(x+2.2,y+3.2,2.2,1.6,'FD')}}}});
  const y=doc.lastAutoTable.finalY+7;doc.setFontSize(8.5);doc.setFont('helvetica','normal');doc.setTextColor(94,101,116);
  doc.text(`Wertung Low-Point nach RRS Anhang A. Codes = ${sc.N+1} Punkte. Gestrichene Ergebnisse in Klammern. „=“ Totes Rennen. Gleichstand nach A8.1/A8.2.${R.ro?'  Wettfahrtleitung: '+R.ro:''}`,12,Math.min(y,200));
  doc.text(`Erstellt ${dateDe(today())}`,W-12,Math.min(y,200),{align:'right'});
  saveFile(fname(R,'pdf'),doc.output('blob'));
+}
+
+/* ---------- Starttimer mit deutscher Ansage ----------
+   Ton und Sprache laufen über den Lautsprecher, mit dem das Gerät gerade verbunden ist (z. B. Bluetooth-Box). */
+const TM={len:120,run:false,t0:0,done:new Set(),iv:null,ac:null,wl:null,voice:null};
+const SAY={120:'Zwei Minuten',90:'Eine Minute dreißig',60:'Eine Minute',50:'Fünfzig',40:'Vierzig',30:'Dreißig',20:'Zwanzig',15:'Fünfzehn',10:'Zehn',9:'Neun',8:'Acht',7:'Sieben',6:'Sechs',5:'Fünf',4:'Vier',3:'Drei',2:'Zwei',1:'Eins',0:'Start!'};
+function pickVoice(){try{const v=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));TM.voice=v.find(x=>/anna|petra|helena|markus|yannick|google/i.test(x.name))||v[0]||null}catch(e){}}
+try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(TM.voice)u.voice=TM.voice;u.rate=1.08;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
+function beep(ms=180,f=880){try{const a=TM.ac||(TM.ac=new (window.AudioContext||window.webkitAudioContext)());const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type='square';g.gain.value=.25;o.connect(g).connect(a.destination);const t=a.currentTime;g.gain.setValueAtTime(.25,t);g.gain.setValueAtTime(0,t+ms/1000);o.start(t);o.stop(t+ms/1000+.02)}catch(e){}}
+const mmss=x=>{x=Math.max(0,x);const m=Math.floor(x/60),s=Math.floor(x%60);return `${m}:${String(s).padStart(2,'0')}`};
+function openTimer(){
+ const b=document.createElement('div');b.className='tm';b.innerHTML=`<div class="tmh"><b>Starttimer</b><span>Ton über den verbundenen Lautsprecher (z. B. Bluetooth-Box)</span><button class="btn ghost" data-t="x">Schließen</button></div>
+ <div class="tml" role="group" aria-label="Länge">${[[120,'2:00'],[60,'1:00'],[30,'0:30']].map(([v,l])=>`<button class="chipb" data-l="${v}" aria-pressed="${TM.len===v}">${l}</button>`).join('')}</div>
+ <div class="tmd" id="tmd">${mmss(TM.len)}</div><div class="tms" id="tms">Bereit</div>
+ <div class="tma"><button class="btn tmgo" data-t="go">Start</button></div>
+ <p class="tmn">Ein Knopf für alles: Start, nochmal tippen = Stopp und zurück auf Anfang. Leertaste oder Enter (auch an einer Bluetooth-Fernbedienung) geht genauso. Ansagen: 2:00, 1:30, 1:00, 50, 40, 30, 20, 15, 10 … 1, Start. Danach läuft die Wettfahrtzeit weiter.</p>`;
+ document.body.append(b);
+ const d=b.querySelector('#tmd'),st=b.querySelector('#tms');
+ const gb=b.querySelector('[data-t=go]');
+ const paint=()=>{gb.textContent=TM.run?'Stopp':'Start';gb.classList.toggle('on',TM.run);if(!TM.run){d.textContent=mmss(TM.len);d.className='tmd';return}
+  const el=(performance.now()-TM.t0)/1000,rem=TM.len-el;
+  if(rem>0){d.textContent=mmss(Math.ceil(rem));d.className='tmd'+(rem<=10?' hot':'');st.textContent='bis zum Start'}
+  else{d.textContent=mmss(-rem);d.className='tmd race';st.textContent='Wettfahrtzeit'}
+  for(const k of Object.keys(SAY).map(Number)){if(k>TM.len||TM.done.has(k))continue;const lead=k<=10&&k>0?.25:0;
+   if(rem<=k+lead){TM.done.add(k);if(rem<k-1.5&&k>0)continue;if(k===0){beep(900,660);say(SAY[0])}else{if(k%30===0||k===15)beep(160);say(SAY[k])}}}};
+ const stop=()=>{TM.run=false;clearInterval(TM.iv);TM.done.clear();try{speechSynthesis.cancel()}catch(e){}TM.wl?.release?.().catch(()=>{});TM.wl=null;st.textContent='Bereit';paint()};
+ const go=async()=>{if(TM.run){stop();return}
+  try{(TM.ac||(TM.ac=new (window.AudioContext||window.webkitAudioContext)())).resume()}catch(e){}
+  TM.run=true;TM.t0=performance.now();TM.done.clear();TM.done.add(TM.len);beep(160);say(SAY[TM.len]);
+  try{TM.wl=await navigator.wakeLock?.request('screen')}catch(e){}
+  clearInterval(TM.iv);TM.iv=setInterval(paint,100);paint()};
+ b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{if(TM.run)return;TM.len=+x.dataset.l;b.querySelectorAll('[data-l]').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));paint()});
+ b.querySelector('[data-t=go]').onclick=go;
+ const key=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();go()}if(e.key==='Escape')close()};
+ const close=()=>{removeEventListener('keydown',key);b.remove()};
+ b.querySelector('[data-t=x]').onclick=close;addEventListener('keydown',key);
+ if(TM.run){clearInterval(TM.iv);TM.iv=setInterval(paint,100)}paint();
 }
 
 render();
