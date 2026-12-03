@@ -117,10 +117,13 @@ main{padding:clamp(14px,2vw,28px) max(4vw,16px) 120px;max-width:1400px;margin:0 
 .tile.skp .hullp::before{content:'✎ '}
 .tile.sel{box-shadow:0 0 0 3px #3EF0FF,0 0 0 7px #B6FF3B,0 0 22px rgba(62,240,255,.55);transform:translateY(-1px)}
 .tile.done{background:light-dark(#D3D6DC,#1C2335);box-shadow:none;transform:scale(.97)}
-.tile.done .sailp,.tile.done .hullp,.tile.done .lb,.tile.done .nc{opacity:.12;filter:grayscale(1)}
+.tile.done .sailp,.tile.done .hullp,.tile.done .lb,.tile.done .nc{opacity:.38;filter:grayscale(1)}
 .tile.done .sailp{background:transparent}
-.pb{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--th,118px)*.3);font-weight:800;color:light-dark(#8A909C,#4E5870)}
-.pb.cd{font-size:calc(var(--th,118px)*.22);color:light-dark(#B0737C,#8A4A55)}
+.tile.done .hullp{opacity:1;filter:none;color:light-dark(#4E5563,#AEB5CC);background:none!important;text-shadow:none}
+.tile.done .sailp b{color:light-dark(#4E5563,#AEB5CC)}
+.tile.done .sailp{opacity:.7}
+.pb{position:absolute;right:6px;top:6px;display:grid;place-items:center;min-width:calc(var(--th,118px)*.34);height:calc(var(--th,118px)*.34);padding:0 4px;border-radius:999px;background:light-dark(#5E6574,#3A4560);color:#fff;font-size:calc(var(--th,118px)*.2);font-weight:800}
+.pb.cd{background:#C2475B;font-size:calc(var(--th,118px)*.15)}
 .warn{border-color:#FF9A3C;background:light-dark(#FFF4E8,#3A2A1A);margin-bottom:20px}
 .recb{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;border:0;border-radius:12px;background:#FF2E93;color:#fff;font-weight:800;padding:10px 14px;min-height:44px}
 .recb i{width:10px;height:10px;border-radius:50%;background:#fff;animation:pulse 1s infinite}
@@ -154,6 +157,12 @@ main{padding:clamp(14px,2vw,28px) max(4vw,16px) 120px;max-width:1400px;margin:0 
 .boxh span{font-size:14px;color:var(--muted);font-weight:700}
 .fin{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;border:1px solid var(--line);overflow:hidden;min-height:80px}
 .fin li{display:grid;grid-template-columns:44px auto minmax(0,1fr) auto 44px;align-items:center;gap:10px;padding:6px 6px 6px 12px;border-bottom:1px solid var(--line);background:var(--card);touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.fin li[data-b]{cursor:pointer}
+.fin li[data-b]:active{background:var(--soft)}
+.fin .pts::after{content:' ›';font-weight:800}
+.qcodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.qc{border:1.5px solid #F2B8C4;background:light-dark(#FFF4F6,#3A1C24);border-radius:14px;min-height:60px;padding:8px;text-align:left}
+.qc b{display:block;font-size:18px;color:#D7263D}.qc span{font-size:12px;color:var(--muted)}
 .fin li.armed{outline:3px solid #FF2E93;outline-offset:-3px;background:light-dark(#FFF0F7,#3A1C30)}
 .fin li:last-child{border-bottom:0}
 .fin li.drag{position:relative;z-index:3;box-shadow:0 10px 28px rgba(20,27,43,.25);border-radius:12px}
@@ -240,7 +249,7 @@ table.res{border-collapse:separate;border-spacing:0;width:100%;background:var(--
 .tmf{display:flex;gap:16px;min-height:96px;align-items:center}
 .fl{display:grid;justify-items:center;gap:6px}.fl svg{width:120px;height:80px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4));animation:wave 2.4s ease-in-out infinite}
 .fl span{font-size:13px;font-weight:700;color:#C9CEEA}.fl.ghost span{color:#7D86A3}
-@keyframes wave{50%{transform:skewY(-3deg) scaleX(.97)}}
+@keyframes wave{50%{transform:rotate(-2deg) scaleX(.98)}}
 .tmsig{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .sig{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 14px 8px 8px;color:#fff;font-weight:700;font-size:14px;min-height:56px}
 .sig svg{width:54px;height:36px}
@@ -460,7 +469,7 @@ function stars(b){const own=ownerOf(b);const boatW=DM.filter(d=>d[2]===b.nr);con
   const out=g.map(r=>r.hi===r.lo?String(r.hi):`${String(r.lo).slice(2)}–${String(r.hi).slice(2)}`);return out.length>4?[out.length+'×']:out};
  if(persW.length){const other=boatW.filter(d=>!sameP(own,d[3]));const p=Math.min(...persW.map(d=>d[1]));return {big:1,p,y:yrs(persW,p),t:listW(persW)+(other.length?' — dieses Boot außerdem: '+other.map(d=>PL[d[1]]+' '+d[0]+' ('+d[3]+')').join(', '):'')}}
  if(boatW.length){const p=Math.min(...boatW.map(d=>d[1]));return {big:0,p,y:yrs(boatW,p),t:'Dieses Boot: '+boatW.map(d=>PL[d[1]]+' '+d[0]+' ('+d[3]+')').join(', ')}}return null}
-const MCZ=`<svg class="mcz" viewBox="0 0 48 32" aria-hidden="true"><path d="M2 30.5 10.8 2 19.6 26 27 2V30.5M27 2H46M27 30.5H46" fill="none" stroke="currentColor" stroke-width="4.2"/></svg>`;
+const MCZ=`<svg class="mcz" viewBox="0 0 48 32" aria-hidden="true"><path d="M2 30.5 10.8 2 19.6 26 27 2V30.5M27 2H46M27 30.5H46" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="bevel"/></svg>`;
 const tileHtml=(b,extra='',cls='',nc=false)=>`<button class="tile ${cls}${b.top?' ttop':''}${b.split?' tsplit':''}" data-b="${b.id}" style="${vars(b)}" ${extra}>${b.loan?'<span class="lb">Leihschiff</span>':''}${nc&&b.nc?'<span class="nc">Farbe?</span>':''}${(()=>{const st=stars(b.owner?{...b,name:b.owner}:b);return st?`<span class="star m${st.p}${st.big?'':' sm'}" title="${esc(st.t)}" aria-label="${esc(st.t)}"><b>★</b><i>${st.y.join('<br>')}</i></span>`:''})()}<span class="sailp"><small>GER</small><b>${esc(b.nr)}</b></span><span class="hullp">${esc(b.name)}</span></button>`;
 const chip=b=>`<span class="chip" style="${vars(b)}"><b>${esc(b.nr)}</b></span>`;
 const views={schnellstart:vQuick,regatten:vRegatten,meldeliste:vMelde,wettfahrt:vRace,ergebnis:vResult,boote:vBoote};
@@ -493,7 +502,7 @@ function vRegatten(){
   <p class="note">Termine laut mini-cupper.org, Stand 03.12.2026. Fehlende Termine bitte unter Einstellungen nachtragen.</p></section>
  <section class="card"><h2>Daten sichern</h2><p class="muted" style="margin:6px 0 14px">Alles bleibt auf diesem Gerät und funktioniert ohne Internet. Speichere ab und zu eine Sicherung – damit kannst du die Daten auch auf ein anderes Tablet oder Handy übertragen.</p>
   <div class="acts"><button class="btn sm" data-a="backup">Sicherung speichern</button><button class="btn ghost sm" data-a="restore">Sicherung laden</button><button class="btn danger sm" data-a="reset">Zurücksetzen …</button></div>
-  <p class="note"><b>Version 03.12.2026 · 18</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
+  <p class="note"><b>Version 03.12.2026 · 20</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.r;save();render()});
  app.querySelector('[data-a=new]').onclick=()=>regForm();
  app.querySelector('[data-a=edit]')?.addEventListener('click',()=>regForm(reg()));
@@ -658,7 +667,7 @@ function vRace(){
    if(i>=0){let g=i;while(g>0&&r.t[fin[g].id])g--;return tileHtml(b,`aria-label="MC ${esc(b.nr)} – Platz ${g+1}"`,'done').replace('</button>',`<span class="pb">${g+1}.</span></button>`)}
    if(c)return tileHtml(b,`aria-label="MC ${esc(b.nr)} – ${esc(c)}"`,'done cdd').replace('</button>',`<span class="pb cd">${esc(c)}</span></button>`);
    return tileHtml(b)}).join('')}</div>
- <p class="hint">Antippen = im Ziel · Lange drücken = DNS, DNF, OCS … · Graue Kachel antippen = korrigieren · Im Ziel: Boot lange drücken, bis es pink wird, dann verschieben</p></section></div>`;
+ <p class="hint">Antippen = im Ziel · Lange drücken = DNS, DNF, OCS … · Graue Kachel oder Zeile in „Im Ziel“ antippen = OCS, DSQ usw. nachtragen · Zeile lange drücken, bis sie pink wird = verschieben</p></section></div>`;
  const go=d=>{ui.ri[R.id]=ri+d;vRace()};
  app.querySelector('[data-a=timer]').onclick=()=>openTimer();
  app.querySelector('[data-a=prev]').onclick=()=>go(-1);
@@ -691,7 +700,7 @@ function vRace(){
   if(t.classList.contains('done')){finSheet(R,r,b);return}
   if(Date.now()<(ui.lock||0))return; ui.lock=Date.now()+450;
   if(r.f.includes(id))return;const first=!r.f.some(x=>R.entries.includes(x));mut(R,()=>{r.f.push(id);delete r.c[id]});if(first)startRec(r.id);navigator.vibrate?.(10)});
- app.querySelectorAll('[data-fb]').forEach(x=>x.onclick=()=>{if(ui.noClick)return;finSheet(R,r,bR(R,x.dataset.fb))});
+ app.querySelectorAll('#fin li[data-b]').forEach(x=>x.onclick=()=>{if(ui.noClick)return;finSheet(R,r,bR(R,x.dataset.b))});
  app.querySelectorAll('[data-cb]').forEach(x=>x.onclick=()=>codeSheet(R,r,bR(R,x.dataset.cb)));
  dragList(app.querySelector('#fin'),R,r);
  fitTiles();
@@ -737,14 +746,17 @@ function codeSheet(R,r,b){
 }
 function finSheet(R,r,b){
  const ids=r.f.filter(x=>R.entries.includes(x));const i=ids.indexOf(b.id);
- sheet(`<h2>MC ${esc(b.nr)} · ${esc(b.name)}</h2><p class="sub">Platz ${i+1} im Ziel${r.r[b.id]?' · mit Wiedergutmachung':''}</p><div class="opts">
+ sheet(`<h2>MC ${esc(b.nr)} · ${esc(b.name)}</h2><p class="sub">Platz ${i+1} im Ziel${r.r[b.id]?' · mit Wiedergutmachung':''}</p>
+ <div class="lab" style="margin-bottom:6px">Wertung nachträglich ändern</div><div class="qcodes">${['OCS','DSQ','DNE','RET','DNF','NSC'].map(c=>`<button class="qc" data-qc="${c}"><b>${c}</b><span>${CODES.find(x=>x[0]===c)[1]}</span></button>`).join('')}</div>
+ <div class="opts">
  ${i>0?`<button class="opt ${r.t[b.id]?'on':''}" data-m="tie"><b>${r.t[b.id]?'Totes Rennen aufheben':'Totes Rennen'}</b><span>zeitgleich mit MC ${esc(boat(ids[i-1]).nr)} – Punkte werden gemittelt</span></button>`:''}
  <button class="opt" data-m="up" ${i>0?'':'disabled'}><b>Einen Platz vor</b><span>mit Vorderboot tauschen</span></button><button class="opt" data-m="down" ${i<ids.length-1?'':'disabled'}><b>Einen Platz zurück</b><span>mit Hinterboot tauschen</span></button>
- <button class="opt" data-m="code"><b>Code vergeben</b><span>DSQ, OCS, DNF …</span></button><button class="opt" data-m="rdg"><b>Wiedergutmachung</b><span>RDG – Punkte festlegen</span></button><button class="opt" data-m="back"><b>Zurück aufs Wasser</b><span>Zieldurchgang entfernen</span></button></div>
+ <button class="opt" data-m="code"><b>Weitere Codes</b><span>DNS, DNC …</span></button><button class="opt" data-m="rdg"><b>Wiedergutmachung</b><span>RDG – Punkte festlegen</span></button><button class="opt" data-m="back"><b>Zurück aufs Wasser</b><span>Zieldurchgang entfernen</span></button></div>
  <div class="acts"><button class="btn ghost" data-x="no">Schließen</button></div>`,
  s=>{s.querySelector('[data-x=no]').onclick=closeSheet;const m=k=>s.querySelector(`[data-m=${k}]`);
   m('tie')?.addEventListener('click',()=>{closeSheet();mut(R,()=>{if(r.t[b.id])delete r.t[b.id];else r.t[b.id]=true})});
   const sw=d=>{closeSheet();mut(R,()=>{const j=i+d;[ids[i],ids[j]]=[ids[j],ids[i]];r.f=ids})};
+  s.querySelectorAll('[data-qc]').forEach(q=>q.onclick=()=>{closeSheet();mut(R,()=>{r.f=r.f.filter(x=>x!==b.id);delete r.t[b.id];r.c[b.id]=q.dataset.qc});toast(`MC ${b.nr}: ${q.dataset.qc}`)});
   m('up').onclick=()=>sw(-1);m('down').onclick=()=>sw(1);m('code').onclick=()=>codeSheet(R,r,b);m('rdg').onclick=()=>rdgSheet(R,r,b);
   m('back').onclick=()=>{closeSheet();mut(R,()=>{r.f=r.f.filter(x=>x!==b.id);delete r.t[b.id];delete r.r[b.id]})}});
 }
@@ -868,7 +880,7 @@ loadClips();
 const mmss=x=>{x=Math.max(0,x);const m=Math.floor(x/60),s=Math.floor(x%60);return `${m}:${String(s).padStart(2,'0')}`};
 /* stilisierte Signalflaggen */
 const FLAG={
- K:`<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="2" fill="#141B2B"/><defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#3EF0FF"/><stop offset="1" stop-color="#B6FF3B"/></linearGradient></defs><g transform="translate(14 9) scale(.66)"><path d="M2 30.5 10.8 2 19.6 26 27 2V30.5M27 2H46M27 30.5H46" fill="none" stroke="url(#fg)" stroke-width="4.6"/></g></svg>`,
+ K:`<svg viewBox="0 0 60 40"><rect x=".5" y=".5" width="59" height="39" rx="2" fill="#fff" stroke="#c8ccd6"/><rect y="34" width="60" height="6" fill="#3EF0FF"/><rect x="30" y="34" width="30" height="6" fill="#B6FF3B"/><g transform="translate(14 6) scale(.66)"><path d="M2 30.5 10.8 2 19.6 26 27 2V30.5M27 2H46M27 30.5H46" fill="none" stroke="#141B2B" stroke-width="4.8" stroke-linejoin="bevel" stroke-linecap="butt"/></g></svg>`,
  P:`<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="2" fill="#1F4FD1"/><rect x="20" y="13.3" width="20" height="13.4" fill="#fff"/></svg>`,
  X:`<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="2" fill="#fff" stroke="#ccd" stroke-width=".8"/><rect x="25" width="10" height="40" fill="#1F4FD1"/><rect y="15" width="60" height="10" fill="#1F4FD1"/></svg>`,
  S1:`<svg viewBox="0 0 60 40"><path d="M0 0 60 20 0 40Z" fill="#1F4FD1"/><path d="M5 7.5 44 20 5 32.5Z" fill="#FFD400"/></svg>`,
@@ -876,15 +888,16 @@ const FLAG={
  N:`<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/>${[0,1,2,3].map(r=>[0,1,2,3].map(c=>(r+c)%2?'':`<rect x="${c*15}" y="${r*10}" width="15" height="10" fill="#1F4FD1"/>`).join('')).join('')}<rect width="60" height="40" fill="none" stroke="#ccd" stroke-width=".8"/></svg>`};
 const FNAME={K:'Klassenflagge',P:'Vorbereitung (P)',X:'Einzelrückruf (X)',S1:'Allg. Rückruf',AP:'Verschiebung (AP)',N:'Abbruch (N)'};
 /* Ablauf einplanen: Ton genau auf der Sekunde, eigene Aufnahme genau auf der Sekunde (bei langen Signalen direkt nach dem Ton) */
-function schedule(){const a=ac();const base=TM.base;TM.nodes=[];
+function schedule(){const a=ac();const base=TM.base;TM.nodes=[];const past=w=>w<a.currentTime-.03;
  const ks=Object.keys(SEQ).map(Number).filter(k=>k<=TM.len).sort((x,y)=>y-x);
- for(const k of ks){const when=base+(TM.len-k);const kind=SEQ[k][0];
+ for(const k of ks){const when=base+(TM.len-k);const kind=SEQ[k][0];if(past(when))continue;
   const cid=k===TM.len&&k===30?'30L':String(k);
   if(kind==='long'){const d=tone('long',when);if(hasClip(cid))playClip(cid,when+d+.05)}
   else if(kind==='horn'){if(hasClip('0')){playClip('0',when);tone('horn',when+TM.bufs['0'].dur+.05)}else tone('horn',when)}
   else{if(hasClip(cid))playClip(cid,when);else tone(kind,when)}}}
 function stopNodes(){TM.nodes.forEach(n=>{try{n.stop()}catch(e){}});TM.nodes=[]}
 function openTimer(){
+ unlockSpeech();try{ac().resume()}catch(e){}
  const b=document.createElement('div');b.className='tm';
  b.innerHTML=`<div class="tmh"><b>Starttimer</b><span>RRS Anhang E · Ton über den verbundenen Lautsprecher</span><b class="clk" id="clk"></b><button class="btn ghost" data-t="x">Schließen</button></div>
  <div class="tml" role="group" aria-label="Länge">${[[120,'2:00 Regel'],[60,'1:00'],[30,'0:30 Training']].map(([v,l])=>`<button class="chipb" data-l="${v}" aria-pressed="${TM.len===v}">${l}</button>`).join('')}</div>
@@ -894,7 +907,7 @@ function openTimer(){
  <div class="plan"><div class="planh">Ablauf <span id="pst"></span></div><ol id="plan"></ol></div></div>
  <div class="tmsig">${['X','S1','AP','N'].map(k=>`<button class="sig" data-s="${k}">${FLAG[k]}<span>${FNAME[k]}</span></button>`).join('')}</div>
  <div class="tmv" id="tmv"></div>
- <p class="tmn">Ablauf nach Regel E3.4: Ankündigung 2:00 (langer Ton), Vorbereitung 1:00 (langer Ton), dann 50, 40, 30, 20 s, die letzten 10 s jede Sekunde, Start. Alle Töne und eigenen Aufnahmen werden beim Antippen von Start sekundengenau eingeplant. Ein Knopf: Start – nochmal tippen = Stopp. Leertaste/Enter (z. B. Bluetooth-Fernbedienung) geht genauso.</p>`;
+ <p class="tmn">Ablauf nach Regel E3.4: Ankündigung 2:00 (langer Ton), Vorbereitung 1:00 (langer Ton), dann 50, 40, 30, 20 s, die letzten 10 s jede Sekunde, Start. Alle Töne und eigenen Aufnahmen werden beim Antippen von Start sekundengenau eingeplant. Ein Knopf: Start – nochmal tippen = Stopp. Nach dem Start steht der Timer automatisch wieder auf Anfang. Leertaste/Enter (z. B. Bluetooth-Fernbedienung) geht genauso.</p>`;
  document.body.append(b);
  const d=b.querySelector('#tmd'),st=b.querySelector('#tms'),gb=b.querySelector('[data-t=go]'),pl=b.querySelector('#plan'),clk=b.querySelector('#clk'),pst=b.querySelector('#pst'),tv=b.querySelector('#tmv');
  const hhmmss=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
@@ -915,26 +928,32 @@ function openTimer(){
   pst.textContent=TM.run?`Start ${hhmmss(TM.e0+TM.len*1000)}`:'';
   let next=null;pl.querySelectorAll('li').forEach(li=>{const k=+li.dataset.k;const dn=TM.run&&rem<=k-(k===10?9:0)-.05;li.classList.toggle('done',dn);li.classList.remove('next');
    li.lastChild.textContent=TM.run?hhmmss(TM.e0+(TM.len-k)*1000):'';if(!dn&&!next&&TM.run)next=li});next?.classList.add('next')};
- const remNow=()=>TM.ac&&TM.base?TM.len-(TM.ac.currentTime-TM.base):TM.len-(performance.now()-TM.t0)/1000;
+ const remNow=()=>TM.len-(performance.now()-TM.t0)/1000;
+ const fmtT=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
  const paint=()=>{gb.textContent=TM.run?'Stopp':'Start';gb.classList.toggle('on',TM.run);
-  if(!TM.run){d.textContent=mmss(TM.len);d.className='tmd';flags(TM.len);return}
+  if(!TM.run){d.textContent=mmss(TM.len);d.className='tmd';st.textContent=TM.lastStart?`Gestartet um ${fmtT(TM.lastStart)} – bereit für die nächste Sequenz`:'Bereit';flags(TM.len);return}
   const rem=remNow();
+  if(TM.sched&&TM.ac&&TM.ac.state!=='running'){try{TM.ac.resume()}catch(e){}}
   if(rem>0){d.textContent=mmss(Math.ceil(rem));d.className='tmd'+(rem<=10?' hot':'');st.textContent='bis zum Start'}
-  else{d.textContent=mmss(-rem);d.className='tmd race';st.textContent='Wettfahrtzeit'}
+  else{d.textContent='Start';d.className='tmd race';st.textContent='Gestartet um '+fmtT(TM.e0+TM.len*1000)}
   flags(rem);
+  if(rem<=-3){TM.lastStart=TM.e0+TM.len*1000;TM.run=false;clearInterval(TM.iv);TM.done.clear();TM.wl?.release?.().catch(()=>{});TM.wl=null;paint();return}
   /* Gerätestimme nur dort, wo keine eigene Aufnahme da ist (Töne sind schon eingeplant) */
   for(const k of Object.keys(SEQ).map(Number)){if(k>TM.len||TM.done.has(k))continue;
-   if(rem<=k){TM.done.add(k);if(rem<k-1.2)continue;const cid=k===TM.len&&k===30?'30L':String(k);if(hasClip(cid))continue;const [kind,txt]=SEQ[k];
+   if(rem<=k){TM.done.add(k);if(rem<k-1.2)continue;const cid=k===TM.len&&k===30?'30L':String(k);const [kind,txt]=SEQ[k];
+    if(!TM.sched){const d0=tone(kind==='horn'&&hasClip('0')?'tick':kind);if(hasClip(cid)){playClip(cid,ac().currentTime+(kind==='long'?d0+.05:0));continue}}
+    if(hasClip(cid))continue;
     setTimeout(()=>say(k===TM.len?FIRST[k]||txt:txt),kind==='long'?950:kind==='short'?240:kind==='horn'?800:0)}}};
- const stop=()=>{TM.run=false;clearInterval(TM.iv);TM.done.clear();stopNodes();try{speechSynthesis.cancel()}catch(e){}TM.wl?.release?.().catch(()=>{});TM.wl=null;TM.base=0;st.textContent='Bereit';paint()};
+ const stop=()=>{TM.run=false;TM.sched=false;clearInterval(TM.iv);TM.done.clear();stopNodes();try{speechSynthesis.cancel()}catch(e){}TM.wl?.release?.().catch(()=>{});TM.wl=null;TM.base=0;paint()};
  const go=async()=>{if(TM.run){stop();return}
-  const a=ac();try{a.resume()}catch(e){}unlockSpeech();
-  TM.flag='';TM.run=true;TM.done.clear();
-  TM.base=a.currentTime+.12;TM.t0=performance.now()+120;TM.e0=Date.now()+120;
-  schedule();
-  try{TM.wl=await navigator.wakeLock?.request('screen')}catch(e){}
-  clearInterval(TM.iv);TM.iv=setInterval(paint,50);paint()};
- const sig=k=>{const a=ac();try{a.resume()}catch(e){}unlockSpeech();const now=a.currentTime+.05;
+  const a=ac();let rp=null;try{rp=a.resume()}catch(e){}
+  TM.flag='';TM.run=true;TM.sched=false;TM.done.clear();TM.lastStart=0;
+  TM.t0=performance.now()+200;TM.e0=Date.now()+200;
+  clearInterval(TM.iv);TM.iv=setInterval(paint,40);paint();
+  try{await Promise.race([rp,new Promise(r=>setTimeout(r,150))])}catch(e){}
+  if(TM.run&&a.state==='running'&&performance.now()<TM.t0-20){TM.base=a.currentTime+(TM.t0-performance.now())/1000;schedule();TM.sched=true}
+  try{TM.wl=await navigator.wakeLock?.request('screen')}catch(e){}};
+ const sig=k=>{const a=ac();try{a.resume()}catch(e){}const now=a.currentTime+.05;
   const sayOr=(id,txt,delay)=>{if(hasClip(id))playClip(id,now+delay);else setTimeout(()=>say(txt),delay*1000)};
   if(k==='X'){TM.flag='X';const d0=tone('short',now);sayOr('X','Einzelrückruf',d0+.05);setTimeout(()=>{TM.flag='';paint()},8000)}
   if(k==='S1'){stop();TM.flag='S1';tone('long',now);tone('long',now+1.1);sayOr('S1','Allgemeiner Rückruf. Neuer Start folgt.',2.1)}
@@ -983,7 +1002,7 @@ function resultCanvas(R,sc,from=0,to=sc.rows.length,page=1,pages=1,minH=0){
  x.fillStyle='#fff';x.fillRect(0,0,W,H);
  const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#141B2B');g.addColorStop(1,'#2A1F6E');x.fillStyle=g;x.fillRect(0,0,W,head);
  ['#3EF0FF','#B6FF3B','#FF4F9A','#9B7BFF'].forEach((cl,i)=>{x.fillStyle=cl;x.fillRect(i*W/4,head,W/4+1,5)});
- x.save();x.translate(40,40);x.scale(1.55,1.55);const eg=x.createLinearGradient(0,0,48,0);eg.addColorStop(0,'#3EF0FF');eg.addColorStop(1,'#B6FF3B');x.strokeStyle=eg;x.lineWidth=4.2;x.stroke(new Path2D('M2 30.5 10.8 2 19.6 26 27 2V30.5M27 2H46M27 30.5H46'));x.restore();
+ x.save();x.translate(40,40);x.scale(1.55,1.55);const eg=x.createLinearGradient(0,0,48,0);eg.addColorStop(0,'#3EF0FF');eg.addColorStop(1,'#B6FF3B');x.strokeStyle=eg;x.lineWidth=4.2;x.lineJoin='bevel';x.stroke(new Path2D('M2 30.5 10.8 2 19.6 26 27 2V30.5M27 2H46M27 30.5H46'));x.restore();
  x.fillStyle='#fff';x.font=F(800,40);x.fillText(R.name||'Regatta',140,74);
  x.fillStyle='#3EF0FF';x.font=F(700,20);x.fillText([dateRange(R),R.venue,`${nR} Wettfahrten · ${sc.nd} Streicher · ${sc.N} Boote`].filter(Boolean).join('  ·  '),140,110);
  x.textAlign='right';x.fillStyle='#B6FF3B';x.font=F(700,16);x.fillText('Mini-Cupper · Ergebnisliste'+(pages>1?` · Seite ${page}/${pages}`:''),W-40,74);x.fillStyle='#9AA3B5';x.font=F(400,14);x.fillText('erstellt mit Zielschiff · '+dateDe(today()),W-40,100);x.textAlign='left';
