@@ -102,6 +102,13 @@ main{padding:clamp(14px,2vw,28px) max(4vw,16px) 120px;max-width:1400px;margin:0 
 .hullp{position:relative;padding-bottom:12px!important;color:var(--hink);font-size:13px;font-weight:700;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .tile.sel::after{content:"✓";position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:#B6FF3B;color:var(--night);font-weight:800;font-size:16px;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
 .tile.off{opacity:1}
+.star{position:absolute;top:4px;left:7px;z-index:2;font-size:24px;line-height:1;color:#FFC83D;text-shadow:0 0 6px rgba(255,180,0,.8),0 1px 0 #B8860B}
+.star.sm{font-size:15px;top:6px;left:9px;opacity:.85}
+.tiles.fit .star{font-size:clamp(14px,calc(var(--th)*.2),24px)}.tiles.fit .star.sm{font-size:clamp(10px,calc(var(--th)*.13),15px)}
+.tile.done .star{opacity:.15}
+.tile.sel .star{top:8px;left:10px}
+.tile.skp .hullp{font-style:italic}
+.tile.skp .hullp::before{content:'✎ '}
 .tile.sel{box-shadow:0 0 0 3px #3EF0FF,0 0 0 7px #B6FF3B,0 0 22px rgba(62,240,255,.55);transform:translateY(-1px)}
 .tile.done{background:light-dark(#D3D6DC,#1C2335);box-shadow:none;transform:scale(.97)}
 .tile.done .sailp,.tile.done .hullp,.tile.done .lb,.tile.done .nc{opacity:.12;filter:grayscale(1)}
@@ -332,12 +339,26 @@ const FIX3=[['314','Johannes Gerkan',{hull:'#F2F2EE',hull2:'#D7263D',num:'#15151
 const FIX4=[['237','Leihschiff Mecklenburg',{hull:'#2BB59A',hull2:'',num:'#151515'}]];
 if((S.poolV||0)<3){FIX3.forEach(([nr,nm,o])=>{const b=S.boats.find(x=>x.nr===nr&&x.name===nm);if(b){Object.assign(b,o,{nc:0});if(!o.stripe)delete b.stripe;if(!o.thin)delete b.thin}});S.poolV=3;save()}
 if(S.poolV<4){FIX4.forEach(([nr,nm,o])=>{const x=S.boats.find(y=>y.nr===nr&&y.name===nm);if(x){Object.assign(x,o,{nc:0});delete x.stripe;delete x.thin}});S.poolV=4;save()}
+if(S.poolV<5){const ren=[['113','Leihschiff Omen','KV-Leihschiff Omen','Hamburg · Ansprechpartner Nils Prothmann'],['235','Leihschiff Bayern','KV-Leihschiff Bayern',null],['237','Leihschiff Mecklenburg','KV-Leihschiff Mecklenburg',null],['8','Leihschiff GER 8','Privat-Leihschiff','Martin Huchel']];
+ ren.forEach(([nr,o,n,c])=>{const x=S.boats.find(y=>y.nr===nr&&y.name===o);if(x){x.name=n;if(c!==null)x.club=c}});
+ const lg=S.boats.find(y=>y.nr==='113'&&y.name==='Leon Güllüoglu');if(lg&&!S.regattas.some(r=>r.entries.includes(lg.id)))S.boats=S.boats.filter(y=>y!==lg);
+ S.poolV=5;save()}
+if(S.poolV<6){const used=id=>S.regattas.some(r=>r.entries.includes(id));
+ const drop=(nr,nm)=>{const x=S.boats.find(y=>y.nr===nr&&y.name===nm);if(x&&!used(x.id))S.boats=S.boats.filter(y=>y!==x)};
+ [['263','Christian Diederich'],['312','Torsten Fildebrandt'],['314','Johannes Kloth'],['314','Detlev Laborn'],['366','Philipp Drexel'],['366','Friedel Gerke'],['324','Johann Rathjen'],['400','Christian Hemmerich'],['473','Christoph Haag']].forEach(([n,m])=>drop(n,m));
+ const ren=(nr,old,o)=>{const x=S.boats.find(y=>y.nr===nr&&y.name===old);if(x)Object.assign(x,o)};
+ ren('263','Fabian Lange',{name:'Privat-Leihschiff',club:'Jens Reimers',loan:1});
+ ren('366','Manfred Brändle',{name:'Privat-Leihschiff',club:'Gerd Diederich',loan:1});
+ ren('397','Marc Schweers',{hull:'#005AA0',hull2:'',num:'#1F4FD1',nc:0,club:'Provinzial-Boot'});
+ S.poolV=6;save()}
 
 if(!S.regattas.some(r=>r.id===S.cur)){const nx=S.regattas.filter(r=>r.date&&r.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date))[0];S.cur=nx?.id||S.regattas[0]?.id||null;save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const boat=id=>S.boats.find(b=>b.id===id);
 const reg=()=>S.regattas.find(r=>r.id===S.cur)||S.regattas[0]||null;
-const entriesOf=R=>R.entries.map(boat).filter(Boolean);
+const withSkip=(b,sk)=>sk&&sk[b.id]?{...b,name:sk[b.id],owner:b.name}:b;
+const entriesOf=R=>R.entries.map(boat).filter(Boolean).map(b=>withSkip(b,R.skip));
+const bR=(R,id)=>withSkip(boat(id),R.skip);
 const byNr=(a,b)=>(parseInt(a.nr)||1e6)-(parseInt(b.nr)||1e6)||String(a.nr).localeCompare(String(b.nr))||String(a.name).localeCompare(String(b.name));
 const dateDe=d=>{if(!d)return '';const [y,m,t]=d.split('-');return `${t}.${m}.${y}`};
 const dateRange=r=>!r.date?'':r.end&&r.end!==r.date?`${r.date.slice(8)}.–${dateDe(r.end)}`:dateDe(r.date);
@@ -384,8 +405,15 @@ function sheet(html,mount){closeSheet();const b=document.createElement('div');b.
 function closeSheet(){document.querySelector('.back')?.remove()}
 function confirmSheet(title,text,okLabel,ok){sheet(`<h2>${esc(title)}</h2><p class="sub">${esc(text)}</p><div class="acts"><button class="btn ghost" data-x="no">Abbrechen</button><button class="btn warm" data-x="ok">${esc(okLabel)}</button></div>`,
  s=>{s.querySelector('[data-x=no]').onclick=closeSheet;s.querySelector('[data-x=ok]').onclick=()=>{closeSheet();ok()}})}
+/* Deutsche Meister (mini-cupper.org › Deutsche Meisterschaft; 2025/26 aus der DM-Ergebnisliste Essen) */
+const DM=[['2007/08','89','M. Ilgenstein'],['2008/09','343','G. Joost'],['2010/11','343','G. Joost'],['2011/12','265','Chr. Trömer'],['2013/14','347','M. Brändle'],['2014/15','366','G. Diederich'],['2015/16','347','M. Brändle'],['2016/17','343','G. Joost'],['2017/18','326','A. Maurer'],['2021/22','350','G. Joost'],['2022/23','350','G. Joost'],['2023/24','350','G. Joost'],['2024/25','466','G. Diederich'],['2025/26','224','M. Huchel']];
+const ownerOf=b=>b.loan&&b.club&&!/Ansprechpartner/.test(b.club)?b.club.split(' · ')[0]:(b.owner||b.name);
+const sameP=(full,abbr)=>{const f=String(full).toLowerCase().replace(/[^a-zäöüß .-]/g,'').trim().split(/\s+/),a=abbr.toLowerCase().replace(/troemer/,'trömer').split(/\s+/);const sur=a[a.length-1];return f[f.length-1]===sur&&f[0]?.[0]===a[0][0]};
+function stars(b){const own=ownerOf(b);const boatW=DM.filter(d=>d[1]===b.nr);const persW=b.loan?[]:DM.filter(d=>sameP(own,d[2]));
+ if(persW.length)return {big:1,t:'Deutscher Meister '+persW.map(d=>d[0]).join(', ')+(boatW.length&&!boatW.every(d=>sameP(own,d[2]))?' · Boot war DM-Boot '+boatW.map(d=>d[0]).join(', '):'')};
+ if(boatW.length)return {big:0,t:'Dieses Boot war Deutscher Meister '+boatW.map(d=>d[0]+' ('+d[2]+')').join(', ')};return null}
 const MCZ=`<svg class="mcz" viewBox="0 0 48 32" aria-hidden="true"><path d="M2 30.5 10.8 2 19.6 26 27 2V30.5M27 2H46M27 30.5H46" fill="none" stroke="currentColor" stroke-width="4.2"/></svg>`;
-const tileHtml=(b,extra='',cls='',nc=false)=>`<button class="tile ${cls}" data-b="${b.id}" style="${vars(b)}" ${extra}>${b.loan?'<span class="lb">Leihschiff</span>':''}${nc&&b.nc?'<span class="nc">Farbe?</span>':''}<span class="sailp"><small>GER</small><b>${esc(b.nr)}</b></span><span class="hullp">${esc(b.name)}</span></button>`;
+const tileHtml=(b,extra='',cls='',nc=false)=>`<button class="tile ${cls}" data-b="${b.id}" style="${vars(b)}" ${extra}>${b.loan?'<span class="lb">Leihschiff</span>':''}${nc&&b.nc?'<span class="nc">Farbe?</span>':''}${(()=>{const st=stars(b.owner?{...b,name:b.owner}:b);return st?`<span class="star${st.big?'':' sm'}" title="${esc(st.t)}" aria-label="${esc(st.t)}">★</span>`:''})()}<span class="sailp"><small>GER</small><b>${esc(b.nr)}</b></span><span class="hullp">${esc(b.name)}</span></button>`;
 const chip=b=>`<span class="chip" style="${vars(b)}"><b>${esc(b.nr)}</b></span>`;
 const views={schnellstart:vQuick,regatten:vRegatten,meldeliste:vMelde,wettfahrt:vRace,ergebnis:vResult,boote:vBoote};
 function view(){const h=location.hash.slice(1);return views[h]?h:'regatten'}
@@ -417,7 +445,7 @@ function vRegatten(){
   <p class="note">Termine laut mini-cupper.org, Stand 03.12.2026. Fehlende Termine bitte unter Einstellungen nachtragen.</p></section>
  <section class="card"><h2>Daten sichern</h2><p class="muted" style="margin:6px 0 14px">Alles bleibt auf diesem Gerät und funktioniert ohne Internet. Speichere ab und zu eine Sicherung – damit kannst du die Daten auch auf ein anderes Tablet oder Handy übertragen.</p>
   <div class="acts"><button class="btn sm" data-a="backup">Sicherung speichern</button><button class="btn ghost sm" data-a="restore">Sicherung laden</button><button class="btn danger sm" data-a="reset">Zurücksetzen …</button></div>
-  <p class="note"><b>Version 03.12.2026 · 7</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
+  <p class="note"><b>Version 03.12.2026 · 11</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.r;save();render()});
  app.querySelector('[data-a=new]').onclick=()=>regForm();
  app.querySelector('[data-a=edit]')?.addEventListener('click',()=>regForm(reg()));
@@ -471,7 +499,7 @@ function boatForm(B,after){
  const sw=(arr,key)=>`<div class="sw" data-k="${key}">${arr.map(([n,h])=>`<button type="button" title="${n}" aria-label="${n}" data-h="${h}" style="background:${h}" aria-pressed="${(b[key]||'').toLowerCase()===h.toLowerCase()}"></button>`).join('')}${key==='hull2'?`<button type="button" title="keine" aria-label="keine zweite Farbe" data-h="" aria-pressed="${!b.hull2}" style="background:repeating-linear-gradient(45deg,#fff 0 5px,#ddd 5px 10px)"></button>`:''}<input type="color" aria-label="Eigene Farbe" value="${b[key]||'#ffffff'}"></div>`;
  sheet(`<h2>${isNew?'Neues Boot':'MC '+esc(b.nr)}</h2><p class="sub">Segelnummer und Name sind Pflicht</p>
  <form class="form" id="bf"><div class="prev"><div id="pv"></div><div class="f2" style="flex:1"><label class="fld">Segelnummer<input name="nr" required inputmode="numeric" value="${esc(b.nr)}" placeholder="z. B. 305"></label><label class="fld">Verein / Ort<input name="club" value="${esc(b.club)}"></label></div></div>
- <label class="fld">Steuermann / Steuerfrau<input name="name" required value="${esc(b.name)}"></label>
+ <label class="fld">Steuermann / Steuerfrau<input name="name" required value="${esc(b.name)}"></label>${(()=>{const st=B&&stars(B);return st?`<p class="note" style="margin:0;color:#B8860B;font-weight:700">★ ${esc(st.t)}</p>`:''})()}
  <div class="fld">Rumpffarbe${sw(HULL,'hull')}</div><div class="fld">Zweite Rumpffarbe (bei mehrfarbigen Booten)${sw(HULL,'hull2')}</div><div class="fld">Farbe der Segelnummer${sw(NUMC,'num')}</div><label style="display:flex;gap:10px;align-items:center;font-weight:700;min-height:44px"><input type="checkbox" name="loan" ${b.loan?'checked':''} style="width:22px;height:22px"> Leihschiff der Klassenvereinigung</label>
  <div class="acts">${isNew?'':'<button type="button" class="btn danger" data-x="del">Löschen</button>'}<button type="button" class="btn ghost" data-x="no">Abbrechen</button><button class="btn">Speichern</button></div></form>`,
  s=>{const f=s.querySelector('#bf');const F=f.elements;const pv=()=>{b.nr=F.nr.value.trim()||'?';b.name=F['name'].value.trim()||'Name';s.querySelector('#pv').innerHTML=tileHtml({...b,id:'pv'},'tabindex="-1"')};pv();
@@ -488,29 +516,44 @@ function boatForm(B,after){
 function unenter(R,id){R.entries=R.entries.filter(x=>x!==id);R.races.forEach(r=>{r.f=r.f.filter(x=>x!==id);delete r.c[id];delete r.t[id];if(r.r)delete r.r[id]})}
 
 /* ---------- Meldeliste ---------- */
+/* Steuermann nur für diese Regatta (z. B. verliehenes Boot) */
+function skipSheet(b,cur,onSave){
+ sheet(`<h2>Wer segelt MC ${esc(b.nr)}?</h2><p class="sub">${b.loan?'Leihschiff – trag ein, wer es heute segelt.':'Gilt nur für diese Regatta. In der Bootsliste bleibt „'+esc(b.name)+'“ stehen.'}</p>
+ <form id="skf" class="form"><label class="fld">Steuermann / Steuerfrau heute<input name="n" value="${esc(cur||'')}" placeholder="${esc(b.name)}" autocomplete="off"></label>
+ <div class="acts">${cur?'<button type="button" class="btn ghost" data-x="rm">Zurück auf „'+esc(b.name)+'“</button>':''}<button type="button" class="btn ghost" data-x="no">${b.loan&&!cur?'Überspringen':'Abbrechen'}</button><button class="btn">Übernehmen</button></div></form>`,
+ sh=>{const f=sh.querySelector('#skf');f.n.focus();sh.querySelector('[data-x=no]').onclick=closeSheet;
+  sh.querySelector('[data-x=rm]')?.addEventListener('click',()=>{closeSheet();onSave('')});
+  f.onsubmit=e=>{e.preventDefault();closeSheet();onSave(f.n.value.trim())}});
+}
 /* Auswahl-Kacheln mit Suche (Meldeliste + Schnellstart) */
-function picker(box,isSel,onTap){
+function picker(box,isSel,onTap,o={}){
  box.innerHTML=`<input type="search" class="srch" placeholder="Suchen: Segelnummer oder Name" value="${esc(ui.pq||'')}" aria-label="Boote suchen" autocomplete="off"><div class="tiles" style="margin-top:14px"></div>`;
  const inp=box.firstChild,grid=box.lastChild;
  const draw=()=>{const q=(ui.pq||'').trim().toLowerCase();const bs=[...S.boats].sort(byNr).filter(b=>!q||String(b.nr).toLowerCase().startsWith(q)||b.name.toLowerCase().includes(q)||(b.club||'').toLowerCase().includes(q));
   const on=bs.filter(b=>isSel(b.id)),off=bs.filter(b=>!isSel(b.id));
-  grid.innerHTML=[...on,...off].map(b=>tileHtml(b,`aria-pressed="${isSel(b.id)}"`,isSel(b.id)?'sel':'off')).join('')||'<p class="muted">Kein Boot gefunden – lege es mit „Neues Boot“ an.</p>'};
+  grid.innerHTML=[...on,...off].map(b=>{const sk=o.skip&&o.skip()[b.id];return tileHtml(sk?{...b,name:sk}:b,`aria-pressed="${isSel(b.id)}"`,(isSel(b.id)?'sel':'off')+(sk?' skp':''))}).join('')||'<p class="muted">Kein Boot gefunden – lege es mit „Neues Boot“ an.</p>'};
  inp.addEventListener('input',()=>{ui.pq=inp.value;draw()});
- grid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)onTap(t.dataset.b,draw)});
+ let lp=null,fired=false;
+ if(o.onLong){grid.addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t)return;fired=false;clearTimeout(lp);lp=setTimeout(()=>{fired=true;navigator.vibrate?.(15);o.onLong(t.dataset.b,draw)},480)});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>grid.addEventListener(ev,()=>clearTimeout(lp)));
+  grid.addEventListener('contextmenu',e=>{const t=e.target.closest('.tile');if(!t)return;e.preventDefault();clearTimeout(lp);if(!fired){fired=true;o.onLong(t.dataset.b,draw)}})}
+ grid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;if(fired){fired=false;return}onTap(t.dataset.b,draw)});
  draw();return draw;
 }
 function vMelde(){
  if(!needReg())return;const R=reg();
  app.innerHTML=`<div class="head"><div><div class="lab">Boote hinzufügen · ${esc(dateRange(R)||'Termin offen')}</div><h1>${esc(R.name)}<span class="l2" id="cnt"></span></h1></div>
  <div class="acts"><button class="btn ghost" data-a="none">Alle entfernen</button><button class="btn" data-a="nb">Neues Boot</button></div></div>
- <p class="muted" style="margin:-8px 0 16px">Tippe die Boote an, die heute segeln. Ausgewählte Boote stehen vorn und haben einen Haken – nochmal tippen entfernt sie wieder.</p>
+ <p class="muted" style="margin:-8px 0 16px">Tippe die Boote an, die heute segeln. Ausgewählte Boote stehen vorn und haben einen Haken – nochmal tippen entfernt sie wieder. <b>Lange drücken</b> = anderer Steuermann nur für diese Regatta (z. B. verliehenes Boot).</p>
  <div id="pk"></div><div class="acts" style="margin-top:24px"><a class="btn dark" href="#wettfahrt" id="go">Weiter zur Wettfahrt</a></div>`;
  const cnt=()=>{$('#cnt').textContent=`${R.entries.length} Boote dabei`;$('#go').style.display=R.entries.length?'':'none'};cnt();
+ const setSk=(id,n,redraw)=>{R.skip=R.skip||{};if(n&&n!==boat(id).name)R.skip[id]=n;else delete R.skip[id];save();redraw()};
  const draw=picker($('#pk'),id=>R.entries.includes(id),(id,redraw)=>{
-  if(!R.entries.includes(id)){R.entries.push(id);save();redraw();cnt();return}
+  if(!R.entries.includes(id)){R.entries.push(id);save();redraw();cnt();if(boat(id).loan)skipSheet(boat(id),R.skip?.[id],n=>setSk(id,n,redraw));return}
   const hasRes=R.races.some(r=>r.f.includes(id)||r.c[id]);
   const off=()=>{unenter(R,id);save();redraw();cnt()};
-  if(hasRes)confirmSheet('Boot entfernen?',`MC ${boat(id).nr} hat schon Ergebnisse. Beim Entfernen werden sie gelöscht und die Wertung neu berechnet.`,'Entfernen',off);else off()});
+  if(hasRes)confirmSheet('Boot entfernen?',`MC ${boat(id).nr} hat schon Ergebnisse. Beim Entfernen werden sie gelöscht und die Wertung neu berechnet.`,'Entfernen',off);else off()},
+  {skip:()=>R.skip||{},onLong:(id,redraw)=>{if(!R.entries.includes(id)){R.entries.push(id);cnt()}skipSheet(boat(id),R.skip?.[id],n=>setSk(id,n,redraw))}});
  app.querySelector('[data-a=nb]').onclick=()=>boatForm(null,N=>{R.entries.push(N.id)});
  app.querySelector('[data-a=none]').onclick=()=>{const withRes=R.entries.filter(id=>R.races.some(r=>r.f.includes(id)||r.c[id]));
   const go=()=>{[...R.entries].forEach(id=>unenter(R,id));save();draw();cnt()};
@@ -524,16 +567,20 @@ function vQuick(){
  app.innerHTML=`<div class="head"><div><div class="lab">Schnellstart · Training oder spontane Regatta</div><h1>Boote hinzufügen,<span class="l2">los geht's.</span></h1></div>
  <div class="acts"><button class="btn ghost" data-a="nb">Neues Boot</button></div></div>
  <div class="f2" style="max-width:720px;margin-bottom:18px"><label class="fld">Name<input id="qn" value="${esc(ui.qn||'Training '+dateDe(todayIso()))}"></label><label class="fld">Revier<input id="qv" value="${esc(ui.qv||'')}" placeholder="optional"></label></div>
+ <p class="muted" style="margin:-6px 0 12px">Antippen = dabei · <b>Lange drücken</b> = anderer Steuermann für heute (z. B. verliehenes Boot)</p>
  <div id="pk"></div>
  <div class="qbar"><span id="qc"></span><button class="btn ghost sm" data-a="clr">Auswahl leeren</button><button class="btn" data-a="go">Los geht's</button></div>`;
  const upd=()=>{$('#qc').textContent=sel.length?`${sel.length} Boot${sel.length>1?'e':''} ausgewählt`:'Noch kein Boot ausgewählt';app.querySelector('[data-a=go]').disabled=!sel.length};upd();
- const draw=picker($('#pk'),id=>sel.includes(id),(id,redraw)=>{const k=sel.indexOf(id);k<0?sel.push(id):sel.splice(k,1);redraw();upd()});
+ ui.qsk=ui.qsk||{};const qsk=ui.qsk;
+ const setQ=(id,n,redraw)=>{if(n&&n!==boat(id).name)qsk[id]=n;else delete qsk[id];redraw()};
+ const draw=picker($('#pk'),id=>sel.includes(id),(id,redraw)=>{const k=sel.indexOf(id);if(k<0){sel.push(id);if(boat(id).loan)skipSheet(boat(id),qsk[id],n=>setQ(id,n,redraw))}else sel.splice(k,1);redraw();upd()},
+  {skip:()=>qsk,onLong:(id,redraw)=>{if(!sel.includes(id)){sel.push(id);upd()}skipSheet(boat(id),qsk[id],n=>setQ(id,n,redraw))}});
  $('#qn').oninput=e=>ui.qn=e.target.value;$('#qv').oninput=e=>ui.qv=e.target.value;
  app.querySelector('[data-a=nb]').onclick=()=>boatForm(null,N=>{sel.push(N.id)});
  app.querySelector('[data-a=clr]').onclick=()=>{sel.length=0;draw();upd()};
  app.querySelector('[data-a=go]').onclick=()=>{if(!sel.length)return;
-  const N={id:uid(),quick:1,name:($('#qn').value.trim()||'Training '+dateDe(todayIso())),venue:$('#qv').value.trim(),date:todayIso(),end:'',ro:'',d1:4,d2:8,de:8,entries:[...sel],races:[{id:uid(),f:[],t:{},c:{},r:{}}]};
-  S.regattas.push(N);S.cur=N.id;save();ui.qs=[];ui.qn='';ui.qv='';ui.pq='';location.hash='#wettfahrt'};
+  const N={id:uid(),quick:1,name:($('#qn').value.trim()||'Training '+dateDe(todayIso())),venue:$('#qv').value.trim(),date:todayIso(),end:'',ro:'',d1:4,d2:8,de:8,entries:[...sel],skip:Object.fromEntries(Object.entries(qsk).filter(([k])=>sel.includes(k))),races:[{id:uid(),f:[],t:{},c:{},r:{}}]};
+  S.regattas.push(N);S.cur=N.id;save();ui.qs=[];ui.qsk={};ui.qn='';ui.qv='';ui.pq='';location.hash='#wettfahrt'};
 }
 
 /* ---------- Wettfahrt ---------- */
@@ -547,7 +594,7 @@ function vRace(){
  const r=R.races[ri];r.r=r.r||{};
  const list=entriesOf(R),ids=new Set(list.map(b=>b.id)),N=list.length;
  const pts=racePoints(r,ids,N);
- const fin=r.f.filter(b=>ids.has(b)).map(boat);
+ const fin=r.f.filter(b=>ids.has(b)).map(id=>bR(R,id));
  const coded=list.filter(b=>!r.f.includes(b.id)&&r.c[b.id]).sort(byNr);
  const open=list.filter(b=>!r.f.includes(b.id)&&!r.c[b.id]).sort(byNr);
  const canUndo=(ui.hist[R.id]||[]).length>0;
@@ -558,7 +605,7 @@ function vRace(){
  ${coded.length?`<div class="coded">${coded.map(b=>`<button class="cchip" data-cb="${b.id}">${chip(b)}<i>${esc(r.c[b.id])}</i> ${fmt(pts[b.id].p)} P.</button>`).join('')}</div>`:''}</section>
  <section><div class="boxh" style="--c:#3EF0FF"><h3>Zieldurchgang antippen</h3><span>${open.length?open.length+' noch auf dem Wasser':'alle mit Ergebnis'}</span></div>
  ${open.length?'':`<div class="card done-card"><b>Alle ${N} Boote haben ein Ergebnis.</b><div class="acts"><button class="btn" data-a="add2">+ Neue Wettfahrt</button><a class="btn ghost" href="#ergebnis">Ergebnis ansehen</a></div></div>`}
- <div class="tiles fit" id="water">${[...list].sort(byNr).map(b=>{const i=fin.indexOf(b),c=r.c[b.id];
+ <div class="tiles fit" id="water">${[...list].sort(byNr).map(b=>{const i=fin.findIndex(x=>x.id===b.id),c=r.c[b.id];
    if(i>=0){let g=i;while(g>0&&r.t[fin[g].id])g--;return tileHtml(b,`aria-label="MC ${esc(b.nr)} – Platz ${g+1}"`,'done').replace('</button>',`<span class="pb">${g+1}.</span></button>`)}
    if(c)return tileHtml(b,`aria-label="MC ${esc(b.nr)} – ${esc(c)}"`,'done cdd').replace('</button>',`<span class="pb cd">${esc(c)}</span></button>`);
    return tileHtml(b)}).join('')}</div>
@@ -585,17 +632,17 @@ function vRace(){
    m('del').onclick=()=>{closeSheet();mut(R,()=>{R.races.splice(ri,1);ui.ri[R.id]=Math.max(0,ri-1)});toast('Wettfahrt gelöscht – Rückgängig möglich')}});
  // Kacheln: tippen / lange drücken
  const water=app.querySelector('#water');let lp=null,fired=false;
- water.addEventListener('pointerdown',e=>{const t=e.target.closest('.tile:not(.done)');if(!t)return;fired=false;clearTimeout(lp);lp=setTimeout(()=>{fired=true;navigator.vibrate?.(15);codeSheet(R,r,boat(t.dataset.b))},480)});
+ water.addEventListener('pointerdown',e=>{const t=e.target.closest('.tile:not(.done)');if(!t)return;fired=false;clearTimeout(lp);lp=setTimeout(()=>{fired=true;navigator.vibrate?.(15);codeSheet(R,r,bR(R,t.dataset.b))},480)});
  ['pointerup','pointercancel','pointerleave'].forEach(ev=>water.addEventListener(ev,()=>clearTimeout(lp)));
- water.addEventListener('contextmenu',e=>{const t=e.target.closest('.tile:not(.done)');if(!t)return;e.preventDefault();clearTimeout(lp);if(!fired){fired=true;codeSheet(R,r,boat(t.dataset.b))}});
+ water.addEventListener('contextmenu',e=>{const t=e.target.closest('.tile:not(.done)');if(!t)return;e.preventDefault();clearTimeout(lp);if(!fired){fired=true;codeSheet(R,r,bR(R,t.dataset.b))}});
  water.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;if(fired){fired=false;return}
-  const id=t.dataset.b,b=boat(id);
+  const id=t.dataset.b,b=bR(R,id);
   if(t.classList.contains('cdd')){codeSheet(R,r,b);return}
   if(t.classList.contains('done')){finSheet(R,r,b);return}
   if(Date.now()<(ui.lock||0))return; ui.lock=Date.now()+450;
-  mut(R,()=>{r.f.push(id);delete r.c[id]});navigator.vibrate?.(10)});
- app.querySelectorAll('[data-fb]').forEach(x=>x.onclick=()=>finSheet(R,r,boat(x.dataset.fb)));
- app.querySelectorAll('[data-cb]').forEach(x=>x.onclick=()=>codeSheet(R,r,boat(x.dataset.cb)));
+  if(r.f.includes(id))return;mut(R,()=>{r.f.push(id);delete r.c[id]});navigator.vibrate?.(10)});
+ app.querySelectorAll('[data-fb]').forEach(x=>x.onclick=()=>finSheet(R,r,bR(R,x.dataset.fb)));
+ app.querySelectorAll('[data-cb]').forEach(x=>x.onclick=()=>codeSheet(R,r,bR(R,x.dataset.cb)));
  dragList(app.querySelector('#fin'),R,r);
  fitTiles();
 }
@@ -660,7 +707,7 @@ function vResult(){
  <div class="acts"><button class="btn" data-a="pdf" ${nr?'':'disabled'}>PDF</button><button class="btn ghost" data-a="xlsx" ${nr?'':'disabled'}>Excel</button></div></div>
  ${(()=>{const op=sc.races.map((r,i)=>[i+1,sc.rows.filter(x=>x.cells[i].open).length]).filter(x=>x[1]);return op.length?`<div class="card warn"><b>Achtung: nicht alle Boote haben ein Ergebnis.</b> ${op.map(([w,n])=>`W${w}: ${n} offen`).join(' · ')} – diese zählen bis zur Korrektur als DNC. <a href="#wettfahrt">Zur Wettfahrt</a></div>`:''})()}
  ${nr?podium+`<div class="scroll"><table class="res"><thead><tr><th>Pl.</th><th class="l">Boot</th><th class="l">Steuermann · Verein</th>${sc.races.map((x,i)=>`<th>W${i+1}</th>`).join('')}<th>Ges.</th><th>Netto</th></tr></thead><tbody>
- ${sc.rows.map(x=>`<tr class="${x.place<=3?'top3':''}"><td class="pl">${x.place}</td><td class="l">${chip(x.b)}</td><td class="l nm"><b>${esc(x.b.name)}</b><span>${esc(x.b.club||'')}</span></td>
+ ${sc.rows.map(x=>`<tr class="${x.place<=3?'top3':''}"><td class="pl">${x.place}</td><td class="l">${chip(x.b)}</td><td class="l nm"><b>${esc(x.b.name)}</b><span>${x.b.owner?'Boot von '+esc(x.b.owner)+(x.b.club?' · ':''):''}${esc(x.b.club||'')}</span></td>
  ${x.cells.map(c=>`<td class="${c.drop?'dr':''}" title="${c.drop?'gestrichen':''}">${c.code||c.rdg?`<em>${c.rdg?'RDG':esc(c.code)}</em>`:''}${c.drop?'('+fmt(c.p)+')':fmt(c.p)}${c.tie?'=':''}</td>`).join('')}
  <td>${fmt(x.total)}</td><td class="net">${fmt(x.net)}</td></tr>`).join('')}</tbody></table></div>
  <p class="note">Gestrichene Ergebnisse in Klammern. Codes zählen ${sc.N+1} Punkte (${sc.N} gemeldete Boote + 1). „=“ = Totes Rennen. Offene Boote ohne Eintrag werden als DNC gewertet.</p>`
@@ -703,10 +750,10 @@ function xlsx(R,sc){
  const s2=[['Wettfahrt','Platz Wettfahrt','Segelnr.','Steuermann','Code','Punkte','Gestrichen'].map(v=>({v,s:1}))];
  sc.races.forEach((r,ri)=>{const rows=sc.rows.map(x=>({x,c:x.cells[ri]})).sort((a,z)=>a.c.p-z.c.p||byNr(a.x.b,z.x.b));
   rows.forEach(({x,c})=>s2.push([ri+1,c.code&&!c.rdg?'':c.p,'MC '+x.b.nr,x.b.name,c.rdg?'RDG':(c.code||''),c.p,c.drop?'ja':'']))});
- const s3=[['Segelnr.','Steuermann','Verein','Rumpffarbe','2. Rumpffarbe','Nummernfarbe','Leihschiff'].map(v=>({v,s:1})),...entriesOf(R).sort(byNr).map(b=>['MC '+b.nr,b.name,b.club||'',b.hull,b.stripe?'Wasserpass '+b.stripe.join(' '):(b.hull2||''),b.num,b.loan?'ja':''])];
+ const s3=[['Segelnr.','Steuermann','Eigner / Boot','Verein','Rumpffarbe','2. Rumpffarbe','Nummernfarbe','Leihschiff'].map(v=>({v,s:1})),...entriesOf(R).sort(byNr).map(b=>['MC '+b.nr,b.name,b.owner||'',b.club||'',b.hull,b.stripe?'Wasserpass '+b.stripe.join(' '):(b.hull2||''),b.num,b.loan?'ja':''])];
  const W1=[7,10,22,18,...sc.races.map(()=>8),9,9];
  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><strike/><sz val="11"/><color rgb="FF8A8F9A"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF141B2B"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF141B2B"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEEBE3"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
- const sheets=[['Ergebnis',s1,W1],['Einzelergebnisse',s2,[10,14,10,22,8,8,11]],['Teilnehmer',s3,[10,22,22,12,14,14,10]]];
+ const sheets=[['Ergebnis',s1,W1],['Einzelergebnisse',s2,[10,14,10,22,8,8,11]],['Teilnehmer',s3,[10,22,24,22,12,14,14,10]]];
  return zip([
   ['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((x,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
   ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
