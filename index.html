@@ -102,10 +102,13 @@ main{padding:clamp(14px,2vw,28px) max(4vw,16px) 120px;max-width:1400px;margin:0 
 .hullp{position:relative;padding-bottom:12px!important;color:var(--hink);font-size:13px;font-weight:700;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .tile.sel::after{content:"✓";position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:#B6FF3B;color:var(--night);font-weight:800;font-size:16px;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
 .tile.off{opacity:1}
-.star{position:absolute;top:4px;left:7px;z-index:2;font-size:24px;line-height:1;color:#FFC83D;text-shadow:0 0 6px rgba(255,180,0,.8),0 1px 0 #B8860B}
+.star{position:absolute;top:4px;left:5px;z-index:2;font-size:24px;line-height:1;display:flex;flex-direction:column;align-items:center;gap:1px;color:#FFC83D;text-shadow:0 0 6px rgba(255,180,0,.8),0 1px 0 #B8860B}
 .star{-webkit-text-stroke:1px rgba(120,80,0,.55)}
 .star.m2{color:#D3D9E1;-webkit-text-stroke:1px #6F7885;text-shadow:0 0 6px rgba(150,165,185,.8)}
 .star.m3{color:#D07A3A;-webkit-text-stroke:1px #7A3E12;text-shadow:0 0 6px rgba(208,122,58,.7)}
+.star i{font-style:normal;font-size:9.5px;font-weight:800;line-height:1.08;color:#9A6F00;-webkit-text-stroke:0;text-shadow:0 0 2px #fff,0 0 2px #fff;letter-spacing:-.02em}
+.star.m2 i{color:#5E6774}.star.m3 i{color:#8A4A1E}
+.tiles.fit .star i{font-size:clamp(7px,calc(var(--th)*.085),10px)}
 .star.sm{font-size:15px;top:6px;left:9px;opacity:.85}
 .tiles.fit .star{font-size:clamp(14px,calc(var(--th)*.2),24px)}.tiles.fit .star.sm{font-size:clamp(10px,calc(var(--th)*.13),15px)}
 .tile.done .star{opacity:.15}
@@ -128,6 +131,10 @@ main{padding:clamp(14px,2vw,28px) max(4vw,16px) 120px;max-width:1400px;margin:0 
 .tile.sel .nc{display:none}
 .chip b{background:#FBFAF6;color:var(--num);font-weight:800;font-size:15px;text-align:center;line-height:1.5}
 .hullp::after{content:'';position:absolute;left:0;right:0;bottom:0;height:var(--sh,8px);background:var(--h2bg)}
+.tile.ttop .hullp::after{bottom:auto;top:0}
+.tile.tsplit .hullp{background:linear-gradient(105deg,var(--hull) 0 54%,var(--hull2) 54% 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.tile.tsplit .hullp::after{display:none}
+.tile.done.tsplit .hullp{background:none}
 .tile.done .hullp::after{opacity:.15}
 /* Wettfahrt */
 .racebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -354,6 +361,12 @@ if(S.poolV<6){const used=id=>S.regattas.some(r=>r.entries.includes(id));
  ren('366','Manfred Brändle',{name:'Privat-Leihschiff',club:'Gerd Diederich',loan:1});
  ren('397','Marc Schweers',{hull:'#005AA0',hull2:'',num:'#1F4FD1',nc:0,club:'Provinzial-Boot'});
  S.poolV=6;save()}
+if(S.poolV<7){const f=(nr,nm,o)=>{const x=S.boats.find(y=>y.nr===nr&&y.name===nm);if(x){Object.assign(x,o,{nc:0});['stripe','thin','top','split'].forEach(k=>{if(!(k in o))delete x[k]})}};
+ f('340','Volker Steenbock',{hull:'#151515',hull2:'#D7263D',num:'#D7263D',thin:1,club:'„Alinghi“'});
+ f('314','Johannes Gerkan',{hull:'#F2F2EE',hull2:'#D7263D',num:'#151515',thin:1,top:1});
+ f('306','Jens Eickelberg',{hull:'#139E82',hull2:'',num:'#151515'});
+ f('360','Nils Prothmann',{hull:'#1F4FD1',hull2:'#F5C518',num:'#151515',split:1,club:'ASSA-ABLOY-Look'});
+ S.poolV=7;save()}
 
 if(!S.regattas.some(r=>r.id===S.cur)){const nx=S.regattas.filter(r=>r.date&&r.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date))[0];S.cur=nx?.id||S.regattas[0]?.id||null;save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -427,10 +440,13 @@ const sameP=(full,abbr)=>{const f=String(full).toLowerCase().replace(/[^a-zäö�
 const PL={1:'Deutscher Meister',2:'Vizemeister',3:'3. Platz DM'};
 const listW=w=>[1,2,3].map(p=>{const y=w.filter(d=>d[1]===p).map(d=>d[0]);return y.length?PL[p]+' '+y.join(', '):''}).filter(Boolean).join(' · ');
 function stars(b){const own=ownerOf(b);const boatW=DM.filter(d=>d[2]===b.nr);const persW=b.loan?[]:DM.filter(d=>sameP(own,d[3]));
- if(persW.length){const other=boatW.filter(d=>!sameP(own,d[3]));return {big:1,p:Math.min(...persW.map(d=>d[1])),t:listW(persW)+(other.length?' — dieses Boot außerdem: '+other.map(d=>PL[d[1]]+' '+d[0]+' ('+d[3]+')').join(', '):'')}}
- if(boatW.length)return {big:0,p:Math.min(...boatW.map(d=>d[1])),t:'Dieses Boot: '+boatW.map(d=>PL[d[1]]+' '+d[0]+' ('+d[3]+')').join(', ')};return null}
+ const yrs=(w,p)=>{const y=[...new Set(w.filter(d=>d[1]===p).map(d=>2000+ +d[0].slice(-2)))].sort((a,b)=>b-a);const g=[];
+  for(const v of y){const l=g[g.length-1];if(l&&l.lo-1===v)l.lo=v;else g.push({hi:v,lo:v})}
+  const out=g.map(r=>r.hi===r.lo?String(r.hi):`${String(r.lo).slice(2)}–${String(r.hi).slice(2)}`);return out.length>4?[out.length+'×']:out};
+ if(persW.length){const other=boatW.filter(d=>!sameP(own,d[3]));const p=Math.min(...persW.map(d=>d[1]));return {big:1,p,y:yrs(persW,p),t:listW(persW)+(other.length?' — dieses Boot außerdem: '+other.map(d=>PL[d[1]]+' '+d[0]+' ('+d[3]+')').join(', '):'')}}
+ if(boatW.length){const p=Math.min(...boatW.map(d=>d[1]));return {big:0,p,y:yrs(boatW,p),t:'Dieses Boot: '+boatW.map(d=>PL[d[1]]+' '+d[0]+' ('+d[3]+')').join(', ')}}return null}
 const MCZ=`<svg class="mcz" viewBox="0 0 48 32" aria-hidden="true"><path d="M2 30.5 10.8 2 19.6 26 27 2V30.5M27 2H46M27 30.5H46" fill="none" stroke="currentColor" stroke-width="4.2"/></svg>`;
-const tileHtml=(b,extra='',cls='',nc=false)=>`<button class="tile ${cls}" data-b="${b.id}" style="${vars(b)}" ${extra}>${b.loan?'<span class="lb">Leihschiff</span>':''}${nc&&b.nc?'<span class="nc">Farbe?</span>':''}${(()=>{const st=stars(b.owner?{...b,name:b.owner}:b);return st?`<span class="star m${st.p}${st.big?'':' sm'}" title="${esc(st.t)}" aria-label="${esc(st.t)}">★</span>`:''})()}<span class="sailp"><small>GER</small><b>${esc(b.nr)}</b></span><span class="hullp">${esc(b.name)}</span></button>`;
+const tileHtml=(b,extra='',cls='',nc=false)=>`<button class="tile ${cls}${b.top?' ttop':''}${b.split?' tsplit':''}" data-b="${b.id}" style="${vars(b)}" ${extra}>${b.loan?'<span class="lb">Leihschiff</span>':''}${nc&&b.nc?'<span class="nc">Farbe?</span>':''}${(()=>{const st=stars(b.owner?{...b,name:b.owner}:b);return st?`<span class="star m${st.p}${st.big?'':' sm'}" title="${esc(st.t)}" aria-label="${esc(st.t)}"><b>★</b><i>${st.y.join('<br>')}</i></span>`:''})()}<span class="sailp"><small>GER</small><b>${esc(b.nr)}</b></span><span class="hullp">${esc(b.name)}</span></button>`;
 const chip=b=>`<span class="chip" style="${vars(b)}"><b>${esc(b.nr)}</b></span>`;
 const views={schnellstart:vQuick,regatten:vRegatten,meldeliste:vMelde,wettfahrt:vRace,ergebnis:vResult,boote:vBoote};
 function view(){const h=location.hash.slice(1);return views[h]?h:'regatten'}
@@ -462,7 +478,7 @@ function vRegatten(){
   <p class="note">Termine laut mini-cupper.org, Stand 03.12.2026. Fehlende Termine bitte unter Einstellungen nachtragen.</p></section>
  <section class="card"><h2>Daten sichern</h2><p class="muted" style="margin:6px 0 14px">Alles bleibt auf diesem Gerät und funktioniert ohne Internet. Speichere ab und zu eine Sicherung – damit kannst du die Daten auch auf ein anderes Tablet oder Handy übertragen.</p>
   <div class="acts"><button class="btn sm" data-a="backup">Sicherung speichern</button><button class="btn ghost sm" data-a="restore">Sicherung laden</button><button class="btn danger sm" data-a="reset">Zurücksetzen …</button></div>
-  <p class="note"><b>Version 03.12.2026 · 12</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
+  <p class="note"><b>Version 03.12.2026 · 14</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.r;save();render()});
  app.querySelector('[data-a=new]').onclick=()=>regForm();
  app.querySelector('[data-a=edit]')?.addEventListener('click',()=>regForm(reg()));
