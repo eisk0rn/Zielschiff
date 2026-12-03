@@ -125,7 +125,7 @@ main{padding:clamp(14px,2vw,28px) max(4vw,16px) 120px;max-width:1400px;margin:0 
 .recb{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;border:0;border-radius:12px;background:#FF2E93;color:#fff;font-weight:800;padding:10px 14px;min-height:44px}
 .recb i{width:10px;height:10px;border-radius:50%;background:#fff;animation:pulse 1s infinite}
 .recb span{font-variant-numeric:tabular-nums}
-.recp{margin:0 0 10px}
+.recrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .rechint{font-size:13px;color:var(--muted);margin:0 0 10px}
 .done-card{margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-color:var(--lime)}
 .toast button{margin-left:14px;background:var(--grad);color:var(--night);border:0;border-radius:999px;padding:6px 14px;font-weight:800;min-height:36px}
@@ -153,13 +153,14 @@ main{padding:clamp(14px,2vw,28px) max(4vw,16px) 120px;max-width:1400px;margin:0 
 .boxh h3{font-size:17px;font-weight:800}
 .boxh span{font-size:14px;color:var(--muted);font-weight:700}
 .fin{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;border:1px solid var(--line);overflow:hidden;min-height:80px}
-.fin li{display:grid;grid-template-columns:44px auto minmax(0,1fr) auto 44px;align-items:center;gap:10px;padding:6px 6px 6px 12px;border-bottom:1px solid var(--line);background:var(--card);touch-action:pan-y}
+.fin li{display:grid;grid-template-columns:44px auto minmax(0,1fr) auto 44px;align-items:center;gap:10px;padding:6px 6px 6px 12px;border-bottom:1px solid var(--line);background:var(--card);touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.fin li.armed{outline:3px solid #FF2E93;outline-offset:-3px;background:light-dark(#FFF0F7,#3A1C30)}
 .fin li:last-child{border-bottom:0}
 .fin li.drag{position:relative;z-index:3;box-shadow:0 10px 28px rgba(20,27,43,.25);border-radius:12px}
 .fin .pl{font-weight:800;font-size:20px}
 .fin .nmx{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;text-align:left;padding:8px 0}
 .fin .pts{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
-.fin .hdl{border:0;background:none;height:44px;font-size:22px;color:var(--muted);cursor:grab;touch-action:none}
+.fin .hdl{border:0;background:none;height:44px;font-size:22px;color:var(--muted);opacity:.5;pointer-events:none}
 .empty{padding:22px;color:var(--muted);text-align:center;font-size:15px}
 .tiles.fit{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--gap,10px)}
 .tiles.fit .tile{height:var(--th)}
@@ -492,7 +493,7 @@ function vRegatten(){
   <p class="note">Termine laut mini-cupper.org, Stand 03.12.2026. Fehlende Termine bitte unter Einstellungen nachtragen.</p></section>
  <section class="card"><h2>Daten sichern</h2><p class="muted" style="margin:6px 0 14px">Alles bleibt auf diesem Gerät und funktioniert ohne Internet. Speichere ab und zu eine Sicherung – damit kannst du die Daten auch auf ein anderes Tablet oder Handy übertragen.</p>
   <div class="acts"><button class="btn sm" data-a="backup">Sicherung speichern</button><button class="btn ghost sm" data-a="restore">Sicherung laden</button><button class="btn danger sm" data-a="reset">Zurücksetzen …</button></div>
-  <p class="note"><b>Version 03.12.2026 · 16</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
+  <p class="note"><b>Version 03.12.2026 · 18</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.r;save();render()});
  app.querySelector('[data-a=new]').onclick=()=>regForm();
  app.querySelector('[data-a=edit]')?.addEventListener('click',()=>regForm(reg()));
@@ -648,7 +649,7 @@ function vRace(){
  app.innerHTML=`<div class="racebar"><button class="btn ghost ico" data-a="prev" ${ri?'':'disabled'} aria-label="Vorherige Wettfahrt">‹</button><div class="nm">Wettfahrt ${ri+1}<small>von ${R.races.length}</small></div><button class="btn ghost ico" data-a="next" ${ri<R.races.length-1?'':'disabled'} aria-label="Nächste Wettfahrt">›</button>
  <span class="sp"></span><button class="btn warm" data-a="timer">⏱ Starttimer</button><button class="btn ghost" data-a="undo" ${canUndo?'':'disabled'}>↶ Rückgängig</button><button class="btn ghost ico" data-a="more" aria-label="Weitere Aktionen">⋯</button><button class="btn" data-a="add">+ Neue Wettfahrt</button></div>
  <div class="race"><section class="finbox"><div class="boxh" style="--c:#B6FF3B"><h3>Im Ziel</h3><span>${fin.length} von ${N}</span></div>
- ${REC.mr&&REC.raceId===r.id?`<button class="recb" data-a="recstop"><i></i>Zielaufnahme läuft <span id="recT">${mmss((Date.now()-REC.t0)/1000)}</span> · Stopp</button>`:REC.have.has(r.id)?`<button class="btn ghost sm recp" data-a="recplay">▶ Zielaufnahme</button>`:S.recOff?'':`<p class="rechint">🎙 Zielaufnahme startet automatisch mit dem ersten Boot im Ziel.</p>`}
+ ${REC.mr&&REC.raceId===r.id?`<button class="recb" data-a="recstop"><i></i>Zielaufnahme läuft <span id="recT">${mmss((Date.now()-REC.t0)/1000)}</span> · Stopp</button>`:REC.have.has(r.id)?`<div class="recrow"><button class="btn ghost sm" data-a="recplay">▶ Zielaufnahme</button><button class="btn danger sm" data-a="recdel">Aufnahme löschen</button></div>`:S.recOff?'':`<p class="rechint">🎙 Zielaufnahme startet automatisch mit dem ersten Boot im Ziel.</p>`}
  <ol class="fin" id="fin">${fin.map((b,i)=>{const p=pts[b.id],rd=r.r[b.id];let g=i;while(g>0&&r.t[fin[g].id])g--;return `<li data-b="${b.id}"><span class="pl">${g+1}${p.tie?'=':''}</span>${chip(b)}<button class="nmx" data-fb="${b.id}">${esc(b.name)}</button><span class="pts">${rd?'RDG ':''}${fmt(p.p)} P.</span><button class="hdl" aria-label="Verschieben">≡</button></li>`}).join('')||'<li class="empty" style="display:block">Noch kein Boot im Ziel.<br>Tippe die Kacheln in der Reihenfolge des Zieldurchgangs.</li>'}</ol>
  ${coded.length?`<div class="coded">${coded.map(b=>`<button class="cchip" data-cb="${b.id}">${chip(b)}<i>${esc(r.c[b.id])}</i> ${fmt(pts[b.id].p)} P.</button>`).join('')}</div>`:''}</section>
  <section><div class="boxh" style="--c:#3EF0FF"><h3>Zieldurchgang antippen</h3><span>${open.length?open.length+' noch auf dem Wasser':'alle mit Ergebnis'}</span></div>
@@ -657,7 +658,7 @@ function vRace(){
    if(i>=0){let g=i;while(g>0&&r.t[fin[g].id])g--;return tileHtml(b,`aria-label="MC ${esc(b.nr)} – Platz ${g+1}"`,'done').replace('</button>',`<span class="pb">${g+1}.</span></button>`)}
    if(c)return tileHtml(b,`aria-label="MC ${esc(b.nr)} – ${esc(c)}"`,'done cdd').replace('</button>',`<span class="pb cd">${esc(c)}</span></button>`);
    return tileHtml(b)}).join('')}</div>
- <p class="hint">Antippen = im Ziel · Lange drücken = DNS, DNF, OCS … · Graue Kachel antippen = korrigieren · Im Ziel am ≡ ziehen = umsortieren</p></section></div>`;
+ <p class="hint">Antippen = im Ziel · Lange drücken = DNS, DNF, OCS … · Graue Kachel antippen = korrigieren · Im Ziel: Boot lange drücken, bis es pink wird, dann verschieben</p></section></div>`;
  const go=d=>{ui.ri[R.id]=ri+d;vRace()};
  app.querySelector('[data-a=timer]').onclick=()=>openTimer();
  app.querySelector('[data-a=prev]').onclick=()=>go(-1);
@@ -690,13 +691,15 @@ function vRace(){
   if(t.classList.contains('done')){finSheet(R,r,b);return}
   if(Date.now()<(ui.lock||0))return; ui.lock=Date.now()+450;
   if(r.f.includes(id))return;const first=!r.f.some(x=>R.entries.includes(x));mut(R,()=>{r.f.push(id);delete r.c[id]});if(first)startRec(r.id);navigator.vibrate?.(10)});
- app.querySelectorAll('[data-fb]').forEach(x=>x.onclick=()=>finSheet(R,r,bR(R,x.dataset.fb)));
+ app.querySelectorAll('[data-fb]').forEach(x=>x.onclick=()=>{if(ui.noClick)return;finSheet(R,r,bR(R,x.dataset.fb))});
  app.querySelectorAll('[data-cb]').forEach(x=>x.onclick=()=>codeSheet(R,r,bR(R,x.dataset.cb)));
  dragList(app.querySelector('#fin'),R,r);
  fitTiles();
- if(REC.mr&&(REC.raceId!==r.id||!open.length))stopRec();
+ if(REC.mr&&REC.raceId===r.id){if(!open.length){if(!REC.stopAt){REC.stopAt=Date.now()+10000;REC.stopT=setTimeout(stopRec,10000)}}else if(REC.stopAt){clearTimeout(REC.stopT);REC.stopAt=0}}
+ else if(REC.mr&&REC.raceId!==r.id&&!REC.stopAt)stopRec();
  app.querySelector('[data-a=recstop]')?.addEventListener('click',stopRec);
  app.querySelector('[data-a=recplay]')?.addEventListener('click',e=>playRec(r.id,e.currentTarget));
+ app.querySelector('[data-a=recdel]')?.addEventListener('click',()=>confirmSheet('Zielaufnahme löschen?',`Die Aufnahme von Wettfahrt ${ri+1} wird gelöscht.`,'Löschen',async()=>{if(REC.audio&&REC.audioId===r.id){REC.audio.pause();REC.audio=null}await IDB.del(r.id,'audio');REC.have.delete(r.id);toast('Aufnahme gelöscht');vRace()}));
 }
 function fitTiles(){const w=document.getElementById('water');if(!w)return;const n=w.children.length;if(!n)return;
  const gap=n>30?8:10,top=w.getBoundingClientRect().top+scrollY,W=w.clientWidth;
@@ -704,15 +707,23 @@ function fitTiles(){const w=document.getElementById('water');if(!w)return;const 
  let best={th:0,c:1};for(let c=1;c<=n;c++){const rows=Math.ceil(n/c),tw=(W-(c-1)*gap)/c,th=Math.min(tw*.95,(H-(rows-1)*gap)/rows);if(th>best.th)best={th,c}}
  const th=Math.max(64,Math.floor(best.th));w.style.setProperty('--cols',best.c);w.style.setProperty('--th',th+'px');w.style.setProperty('--gap',gap+'px')}
 addEventListener('resize',()=>{clearTimeout(ui.ft);ui.ft=setTimeout(fitTiles,120)});
+/* Umsortieren im Zieleinlauf nur nach langem Drücken (gegen versehentliches Verschieben) */
 function dragList(ol,R,r){
- ol.querySelectorAll('.hdl').forEach(h=>h.addEventListener('pointerdown',e=>{
-  const li=h.closest('li');const rows=[...ol.children];const from=rows.indexOf(li);const hgt=li.offsetHeight;const y0=e.clientY;let to=from;
-  h.setPointerCapture(e.pointerId);li.classList.add('drag');
-  const mv=ev=>{const dy=ev.clientY-y0;li.style.transform=`translateY(${dy}px)`;to=Math.max(0,Math.min(rows.length-1,from+Math.round(dy/hgt)));
-   rows.forEach((x,i)=>{if(x===li)return;let s=0;if(from<to&&i>from&&i<=to)s=-hgt;if(from>to&&i<from&&i>=to)s=hgt;x.style.transform=s?`translateY(${s}px)`:''})};
-  const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
-   if(to!==from){const ids=r.f.filter(b=>R.entries.includes(b));mut(R,()=>{const [x]=ids.splice(from,1);ids.splice(to,0,x);r.f=ids})}else vRace()};
-  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)}));
+ ol.addEventListener('contextmenu',e=>e.preventDefault());
+ ol.querySelectorAll('li[data-b]').forEach(li=>li.addEventListener('pointerdown',e=>{
+  if(e.button>0)return;
+  const rows=[...ol.querySelectorAll('li[data-b]')],from=rows.indexOf(li),hgt=li.offsetHeight,x0=e.clientX;let y0=e.clientY,to=from,armed=false;
+  const blockScroll=ev=>{if(armed)ev.preventDefault()};
+  const early=ev=>{if(!armed&&(Math.abs(ev.clientY-y0)>10||Math.abs(ev.clientX-x0)>10))cleanup(false)};
+  const tm=setTimeout(()=>{armed=true;ui.noClick=true;navigator.vibrate?.(25);li.classList.add('drag','armed');try{li.setPointerCapture(e.pointerId)}catch(er){}},600);
+  const mv=ev=>{if(!armed)return early(ev);const dy=ev.clientY-y0;li.style.transform=`translateY(${dy}px) scale(1.02)`;to=Math.max(0,Math.min(rows.length-1,from+Math.round(dy/hgt)));
+   rows.forEach((x,k)=>{if(x===li)return;let sh=0;if(from<to&&k>from&&k<=to)sh=-hgt;if(from>to&&k<from&&k>=to)sh=hgt;x.style.transform=sh?`translateY(${sh}px)`:''})};
+  const cleanup=commit=>{clearTimeout(tm);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',cancel);document.removeEventListener('touchmove',blockScroll);
+   if(!armed)return;setTimeout(()=>ui.noClick=false,350);
+   if(commit&&to!==from){const ids=r.f.filter(b=>R.entries.includes(b));mut(R,()=>{const [x]=ids.splice(from,1);ids.splice(to,0,x);r.f=ids})}else vRace()};
+  const up=()=>cleanup(true),cancel=()=>cleanup(false);
+  document.addEventListener('touchmove',blockScroll,{passive:false});
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',cancel)}));
 }
 function codeSheet(R,r,b){
  const cur=r.c[b.id];const inF=r.f.includes(b.id);
@@ -848,7 +859,7 @@ const hasClip=id=>!!TM.bufs[id];
 const IDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('zielschiff',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('clips'))d.createObjectStore('clips');if(!d.objectStoreNames.contains('audio'))d.createObjectStore('audio')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
  async all(){const db=await this.open();return new Promise(ok=>{const out={},tx=db.transaction('clips'),st=tx.objectStore('clips'),rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){out[c.key]=c.value;c.continue()}else ok(out)};rq.onerror=()=>ok(out)})},
  async put(k,v,st='clips'){const db=await this.open();return new Promise(ok=>{const tx=db.transaction(st,'readwrite');tx.objectStore(st).put(v,k);tx.oncomplete=ok;tx.onerror=ok})},
- async del(k){const db=await this.open();return new Promise(ok=>{const tx=db.transaction('clips','readwrite');tx.objectStore('clips').delete(k);tx.oncomplete=ok;tx.onerror=ok})}};
+ async del(k,st='clips'){const db=await this.open();return new Promise(ok=>{const tx=db.transaction(st,'readwrite');tx.objectStore(st).delete(k);tx.oncomplete=ok;tx.onerror=ok})}};
 async function decodeClip(rec){const a=ac();const buf=await a.decodeAudioData(rec.data.slice(0));
  const ch=buf.getChannelData(0),sr=buf.sampleRate,thr=.035;let i=0,j=ch.length-1;while(i<ch.length&&Math.abs(ch[i])<thr)i++;while(j>i&&Math.abs(ch[j])<thr)j--;
  const off=Math.max(0,i/sr-.01),end=Math.min(buf.duration,j/sr+.08);return {buf,off,dur:Math.max(.05,end-off)}}
@@ -1015,18 +1026,20 @@ async function buildPdf(R,sc){const per=14,pages=Math.max(1,Math.ceil(sc.rows.le
  for(let p=0;p<pages;p++){const c=resultCanvas(R,sc,p*per,Math.min(sc.rows.length,(p+1)*per),p+1,pages,PH);const bl=await toBlob(c,'image/jpeg',.9);imgs.push({u8:new Uint8Array(await bl.arrayBuffer()),w:c.width,h:c.height})}
  return new Blob([pdfFromJpegs(imgs)],{type:'application/pdf'})}
 async function buildPng(R,sc){return await toBlob(resultCanvas(R,sc),'image/png')}
-async function exportPdf(R,sc){toast('PDF wird erstellt …');try{saveFile(fname(R,'pdf'),await buildPdf(R,sc))}catch(e){toast('PDF ging nicht')}}
+async function exportPdf(R,sc){toast('PDF wird erstellt …');try{await saveFile(fname(R,'pdf'),await buildPdf(R,sc));askDeleteRecs(R)}catch(e){toast('PDF ging nicht')}}
 async function exportPng(R,sc){try{saveFile(fname(R,'png'),await buildPng(R,sc))}catch(e){toast('Bild ging nicht')}}
 async function backupBlob(){let cl={};try{const all=await IDB.all();for(const [k,v] of Object.entries(all)){let bin='';const u=new Uint8Array(v.data);for(let i=0;i<u.length;i+=8192)bin+=String.fromCharCode(...u.subarray(i,i+8192));cl[k]={mime:v.mime,b64:btoa(bin)}}}catch(e){}
  return new Blob([JSON.stringify({...S,_clips:cl},null,1)],{type:'application/json'})}
+function askDeleteRecs(R){const ids=R.races.map(r=>r.id).filter(id=>REC.have.has(id));if(!ids.length)return;
+ setTimeout(()=>confirmSheet('Zielaufnahmen löschen?',`Die Ergebnisliste ist erstellt. Sollen die ${ids.length} Zielaufnahme${ids.length>1?'n':''} dieser Regatta jetzt gelöscht werden? Das spart Speicher – nachhören geht danach nicht mehr.`,'Alle löschen',async()=>{for(const id of ids){await IDB.del(id,'audio');REC.have.delete(id)}toast('Zielaufnahmen gelöscht');render()}),400)}
 /* Regatta abschließen: PDF, Bild, Excel und Sicherung auf einmal */
 async function closeRegatta(R){const sc=score(R);const op=sc.races.reduce((n,r,i)=>n+sc.rows.filter(x=>x.cells[i].open).length,0);
  const go=async()=>{toast('Dateien werden erstellt …');
   const files=[[fname(R,'pdf'),await buildPdf(R,sc)],[fname(R,'png'),await buildPng(R,sc)],[fname(R,'xlsx'),new Blob([xlsx(R,sc)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})],[`Zielschiff-Sicherung-${today()}.json`,await backupBlob()]];
   R.closed=todayIso();save();
   const dl=await dlP;
-  if(!dl){try{const fl=files.map(([n,b])=>new File([b],n,{type:b.type}));if(navigator.canShare&&navigator.canShare({files:fl})){await navigator.share({files:fl,title:R.name+' – Ergebnis'});render();return}}catch(e){if(e.name==='AbortError'){render();return}}}
-  for(const [n,b] of files){await saveFile(n,b)}render()};
+  if(!dl){try{const fl=files.map(([n,b])=>new File([b],n,{type:b.type}));if(navigator.canShare&&navigator.canShare({files:fl})){await navigator.share({files:fl,title:R.name+' – Ergebnis'});render();askDeleteRecs(R);return}}catch(e){if(e.name==='AbortError'){render();return}}}
+  for(const [n,b] of files){await saveFile(n,b)}render();askDeleteRecs(R)};
  sheet(`<h2>Regatta abschließen</h2><p class="sub">${esc(R.name)} · ${sc.races.length} Wettfahrten · ${sc.N} Boote</p>
  ${op?`<div class="card warn" style="margin:0 0 12px"><b>${op} Einträge ohne Ergebnis</b> – sie zählen als DNC. Erst prüfen?</div>`:''}
  <p>Erstellt in einem Rutsch: <b>PDF</b>, <b>Bild</b> (für WhatsApp), <b>Excel</b> und eine <b>Sicherung</b> aller Daten. Auf iPad und Android öffnet sich danach das Teilen-Menü – z. B. direkt in die WhatsApp-Gruppe oder „In Dateien sichern“.</p>
@@ -1034,19 +1047,20 @@ async function closeRegatta(R){const sc=score(R);const op=sc.races.reduce((n,r,i
  s=>{s.querySelector('[data-x=no]').onclick=closeSheet;s.querySelector('[data-x=ok]').onclick=()=>{closeSheet();go()}})}
 
 /* ---------- Zielaufnahme: startet mit dem ersten Boot im Ziel ---------- */
-const REC={mr:null,stream:null,raceId:null,chunks:[],t0:0,iv:null,have:new Set()};
+const REC={mr:null,stream:null,raceId:null,chunks:[],t0:0,iv:null,have:new Set(),stopAt:0,stopT:null};
 async function audKeys(){try{const db=await IDB.open();return await new Promise(ok=>{const rq=db.transaction('audio').objectStore('audio').getAllKeys();rq.onsuccess=()=>ok(rq.result);rq.onerror=()=>ok([])})}catch(e){return[]}}
 audKeys().then(k=>{k.forEach(x=>REC.have.add(x))});
 async function recStream(){if(REC.stream&&REC.stream.active)return REC.stream;REC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});return REC.stream}
-async function startRec(raceId){if(REC.mr||S.recOff||!window.MediaRecorder)return;
+async function startRec(raceId){if(S.recOff||!window.MediaRecorder)return;if(REC.mr){if(REC.raceId===raceId)return;await stopRecAsync()}
  try{const st=await recStream();REC.chunks=[];REC.raceId=raceId;REC.t0=Date.now();const mr=new MediaRecorder(st);REC.mr=mr;
   mr.ondataavailable=e=>e.data.size&&REC.chunks.push(e.data);
   mr.onstop=async()=>{const blob=new Blob(REC.chunks,{type:mr.mimeType});const id=REC.raceId,dur=(Date.now()-REC.t0)/1000;REC.mr=null;clearInterval(REC.iv);
    try{await IDB.put(id,{data:await blob.arrayBuffer(),mime:mr.mimeType,dur},'audio');REC.have.add(id);toast('Zielaufnahme gespeichert')}catch(e){}
    if(view()==='wettfahrt')vRace()};
-  mr.start(1000);clearInterval(REC.iv);REC.iv=setInterval(()=>{const el=document.getElementById('recT');if(el)el.textContent=mmss((Date.now()-REC.t0)/1000);if(Date.now()-REC.t0>20*60e3)stopRec()},500);
+  mr.start(1000);clearInterval(REC.iv);REC.iv=setInterval(()=>{const el=document.getElementById('recT');if(el)el.textContent=mmss((Date.now()-REC.t0)/1000)+(REC.stopAt?` · endet in ${Math.max(0,Math.ceil((REC.stopAt-Date.now())/1000))} s`:'');if(Date.now()-REC.t0>20*60e3)stopRec()},500);
   if(view()==='wettfahrt')vRace()}catch(e){toast('Zielaufnahme: kein Mikrofon-Zugriff')}}
-function stopRec(){if(REC.mr&&REC.mr.state!=='inactive')REC.mr.stop()}
+function stopRec(){clearTimeout(REC.stopT);REC.stopAt=0;if(REC.mr&&REC.mr.state!=='inactive')REC.mr.stop()}
+const stopRecAsync=()=>new Promise(ok=>{if(!REC.mr)return ok();const m=REC.mr;const prev=m.onstop;m.onstop=async(...a)=>{await prev?.(...a);ok()};stopRec()});
 async function playRec(id,btn){try{const v=await new Promise(async ok=>{const db=await IDB.open();const rq=db.transaction('audio').objectStore('audio').get(id);rq.onsuccess=()=>ok(rq.result);rq.onerror=()=>ok(null)});if(!v)return;
  if(REC.audio){REC.audio.pause();URL.revokeObjectURL(REC.audio.src);if(REC.audioId===id){REC.audio=null;btn.textContent='▶ Zielaufnahme';return}}
  const a=new Audio(URL.createObjectURL(new Blob([v.data],{type:v.mime})));REC.audio=a;REC.audioId=id;a.onended=()=>{btn.textContent='▶ Zielaufnahme';REC.audio=null};a.play();btn.textContent='■ Stopp'}catch(e){}}
