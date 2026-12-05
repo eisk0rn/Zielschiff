@@ -298,6 +298,31 @@ table.res{border-collapse:separate;border-spacing:0;width:100%;background:var(--
 :root[data-eff=light] .rech span{color:#4E5563}
 :root[data-eff=light] .rr{background:#fff;box-shadow:0 0 0 1px #E2DED5}
 :root[data-eff=light] .rr .rs{color:#5E6574}:root[data-eff=light] .rr.ok .rs{color:#2E8A12}
+.fhb{display:block;margin:0 0 10px;padding:10px 14px;min-height:44px;border-radius:12px;border:1.5px dashed var(--line);background:none;font-size:14px;text-align:left;width:100%}
+.fhb[aria-pressed=false]{opacity:.65}
+.lastq{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-left:5px solid #B6FF3B;border-radius:16px;padding:12px 14px;margin:0 0 14px;max-width:960px}
+.lastq>div{flex:1;min-width:200px}.lastq small{display:block;color:var(--muted);font-size:13px;margin-top:2px;font-variant-numeric:tabular-nums}
+.rnchk{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
+.rnchk input{width:20px;height:20px}
+.dmc{display:flex;align-items:center;gap:18px;flex-wrap:wrap;width:100%;text-align:left;margin:0 0 18px;padding:16px 22px;border:0;border-radius:22px;background:linear-gradient(120deg,#141B2B,#2A1F6E);color:#fff;box-shadow:0 0 0 1.5px rgba(62,240,255,.35),0 10px 30px rgba(20,27,43,.25)}
+.dml{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B6FF3B}
+.dmn{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
+.dmn b{font-size:clamp(40px,7vw,64px);line-height:1;color:#3EF0FF;text-shadow:0 0 26px rgba(62,240,255,.5)}
+.dmn i{font-style:normal;font-weight:700;font-size:18px}
+.dmn em{font-style:normal;font-size:20px;font-weight:700;color:#FF4F9A;margin-left:6px}
+.dmt{display:flex;flex-direction:column;font-size:14px;color:#C9CEDD;margin-left:auto}.dmt b{color:#fff;font-size:17px}
+@media(max-width:640px){.dmt{margin-left:0}}
+/* Vorlauf */
+.tmd.pre{color:#3EF0FF;text-shadow:0 0 34px rgba(62,240,255,.45)}
+:root[data-eff=light] .tmd.pre{color:#0A8FA0;text-shadow:none}
+.tma{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+.tm ~ .back{z-index:80}
+.prel{display:flex;flex-direction:column;gap:10px;margin:6px 0 12px}
+.prer{display:grid;grid-template-columns:1fr auto auto auto auto;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.prer .pt{grid-column:1/-1;min-height:44px;font-size:16px}
+.prer small{grid-column:1/-1}
+.prer select{min-height:40px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 /* Formular */
 .form{display:grid;gap:14px}
 .f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
@@ -435,6 +460,9 @@ if(S.poolV<9){const g=S.boats.find(y=>y.nr==='466'&&y.name==='Gerd Diederich')||
  const m=S.boats.find(y=>y.nr==='223'&&y.name==='Marc Schweers');
  if(m){Object.assign(m,{hull:'#F7F7F4',hull2:'#1B2A5E',num:'#151515',yacht:1,nc:0,club:'Y-Yacht-Look'});['stripe','thin','top','split'].forEach(k=>delete m[k])}
  S.poolV=9;save()}
+if(S.poolV<10){const k=S.boats.find(y=>y.nr==='470'&&/Knecht/.test(y.name));if(k){Object.assign(k,{hull:'#17171A',hull2:'#FF5FA8',num:'#151515',nc:0});['stripe','thin','top','split','yacht'].forEach(x=>delete k[x])}
+ const q=S.boats.find(y=>y.nr==='473'&&/Kuhn/.test(y.name));if(q){Object.assign(q,{hull:'#F2F2EE',hull2:'#1F6FD1',stripe:['#F2F2EE 0 52%','#2BB673 52% 76%','#1F6FD1 76% 100%'],num:'#1F4FB8',nc:0});['thin','top','yacht','split'].forEach(x=>delete q[x])}
+ S.poolV=10;save()}
 
 if(!S.regattas.some(r=>r.id===S.cur)){const nx=S.regattas.filter(r=>r.date&&r.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date))[0];S.cur=nx?.id||S.regattas[0]?.id||null;save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -540,15 +568,22 @@ function vRegatten(){
   <p>${esc(dateRange(R)||'Termin offen')} · ${R.entries.length} Boote · ${sc.races.length} Wettfahrten${lead&&sc.races.length?` · Es führt MC ${esc(lead.b.nr)} ${esc(lead.b.name)}`:''}</p>
   <div class="acts"><a class="btn" href="${R.entries.length?'#wettfahrt':'#meldeliste'}">${R.entries.length?'Zur Wettfahrt':'Boote hinzufügen'}</a><a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" href="#ergebnis">Ergebnis</a><button class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" data-a="edit">Einstellungen</button></div></div></section>`}
  const quick=`<a class="neon" href="#schnellstart"><span class="nb">Schnellstart</span><span class="nt">Boote antippen und sofort loslegen – Training oder spontane Regatta</span><span class="na" aria-hidden="true">→</span></a>`;
- app.innerHTML=`${quick}${hero}
+ const dmR=S.regattas.filter(r=>/deutsche meisterschaft/i.test(r.name)&&r.date&&(r.end||r.date)>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+ app.innerHTML=`${quick}${dmR?`<div class="dmc" id="dmc"><span class="dml">Countdown</span><span class="dmn" id="dmn"></span><span class="dmt"><b>bis zur Deutschen Meisterschaft</b>${esc(dateRange(dmR))} · ${esc(dmR.venue||'')}</span></div>`:''}${hero}
  <div class="grid2"><section><div class="head" style="margin-bottom:12px"><h2>Kalender 2026/27</h2><div class="acts"><button class="btn ghost sm" data-a="new">Neue Regatta</button></div></div>
   <div class="list">${calR.map(rowH).join('')}</div>
   ${own.length?`<h2 style="margin:28px 0 12px">Eigene Regatten &amp; Trainings</h2><div class="list">${own.map(rowH).join('')}</div>`:''}
   <p class="note">Termine laut mini-cupper.org, Stand 03.12.2026. Fehlende Termine bitte unter Einstellungen nachtragen.</p></section>
  <section class="card"><h2>Daten sichern</h2><p class="muted" style="margin:6px 0 14px">Alles bleibt auf diesem Gerät und funktioniert ohne Internet. Speichere ab und zu eine Sicherung – damit kannst du die Daten auch auf ein anderes Tablet oder Handy übertragen.</p>
   <div class="acts"><button class="btn sm" data-a="backup">Sicherung speichern</button><button class="btn ghost sm" data-a="restore">Sicherung laden</button><button class="btn danger sm" data-a="reset">Zurücksetzen …</button></div>
-  <p class="note"><b>Version 05.12.2026 · 26</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
+  <p class="note"><b>Version 06.12.2026 · 30</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.r;save();render()});
+ if(dmR){const tgt=new Date(dmR.date+'T10:00:00').getTime(),end=new Date((dmR.end||dmR.date)+'T18:00:00').getTime();
+  const tick=()=>{const el=document.getElementById('dmn');if(!el){clearInterval(ui.dmIv);return}let d=(tgt-Date.now())/1000;
+   if(d<=0){el.innerHTML=Date.now()<end?'<b>Die DM läuft!</b>':'<b>DM vorbei</b>';return}
+   const D=Math.floor(d/86400),h=Math.floor(d%86400/3600),m=Math.floor(d%3600/60),sx=Math.floor(d%60);
+   el.innerHTML=`<b>${D}</b><i>${D===1?'Tag':'Tage'}</i><em>${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sx).padStart(2,'0')}</em>`};
+  clearInterval(ui.dmIv);ui.dmIv=setInterval(tick,1000);tick()}
  app.querySelector('[data-a=new]').onclick=()=>regForm();
  app.querySelector('[data-a=edit]')?.addEventListener('click',()=>regForm(reg()));
  app.querySelector('[data-a=backup]').onclick=async()=>saveFile(`Zielschiff-Sicherung-${today()}.json`,await backupBlob());
@@ -670,19 +705,28 @@ function vQuick(){
  <div class="acts"><button class="btn ghost" data-a="nb">Neues Boot</button></div></div>
  <div class="f2" style="max-width:720px;margin-bottom:18px"><label class="fld">Name<input id="qn" value="${esc(ui.qn||'Training '+dateDe(todayIso()))}"></label><label class="fld">Revier<input id="qv" value="${esc(ui.qv||'')}" placeholder="optional"></label></div>
  <p class="muted" style="margin:-6px 0 12px">Antippen = dabei · <b>Lange drücken</b> = anderer Steuermann für heute (z. B. verliehenes Boot)</p>
+ <div id="lastq"></div>
  <div id="pk"></div>
  <div class="qbar"><span id="qc"></span><button class="btn ghost sm" data-a="clr">Auswahl leeren</button><button class="btn" data-a="go">Los geht's</button></div>`;
  const upd=()=>{$('#qc').textContent=sel.length?`${sel.length} Boot${sel.length>1?'e':''} ausgewählt`:'Noch kein Boot ausgewählt';app.querySelector('[data-a=go]').disabled=!sel.length};upd();
  ui.qsk=ui.qsk||{};const qsk=ui.qsk;
  const setQ=(id,n,redraw)=>{if(n&&n!==boat(id).name)qsk[id]=n;else delete qsk[id];redraw()};
- const draw=picker($('#pk'),id=>sel.includes(id),(id,redraw)=>{const k=sel.indexOf(id);if(k<0){sel.push(id);if(boat(id).loan)skipSheet(boat(id),qsk[id],n=>setQ(id,n,redraw))}else sel.splice(k,1);redraw();upd()},
+ const draw=picker($('#pk'),id=>sel.includes(id),(id,redraw)=>{const k=sel.indexOf(id);if(k<0){sel.push(id);if(boat(id).loan)skipSheet(boat(id),qsk[id],n=>setQ(id,n,redraw))}else sel.splice(k,1);redraw();upd();typeof drawLast==='function'&&drawLast()},
   {skip:()=>qsk,onLong:(id,redraw)=>{if(!sel.includes(id)){sel.push(id);upd()}skipSheet(boat(id),qsk[id],n=>setQ(id,n,redraw))}});
  $('#qn').oninput=e=>ui.qn=e.target.value;$('#qv').oninput=e=>ui.qv=e.target.value;
  app.querySelector('[data-a=nb]').onclick=()=>boatForm(null,N=>{sel.push(N.id)});
- app.querySelector('[data-a=clr]').onclick=()=>{sel.length=0;draw();upd()};
+ app.querySelector('[data-a=clr]').onclick=()=>{sel.length=0;draw();upd();drawLast()};
+ const drawLast=()=>{const L=(S.lastQ?.ids||[]).filter(id=>S.boats.some(b=>b.id===id));const box=$('#lastq');
+  if(!L.length){box.innerHTML='';return}const miss=L.filter(id=>!sel.includes(id));
+  const nrs=[...L].map(boat).sort(byNr).map(b=>b.nr);
+  box.innerHTML=`<div class="lastq"><div><b>Letzte Boote</b> · ${L.length}<small>${esc(nrs.join(' · '))}</small></div>
+   ${miss.length?`<button class="btn" data-a="lqadd">${miss.length===L.length?'Alle übernehmen':`+ ${miss.length} ergänzen`}</button>`:'<span class="muted">alle ausgewählt ✓</span>'}<button class="btn ghost sm" data-a="lqdel">Vergessen</button></div>`;
+  box.querySelector('[data-a=lqadd]')?.addEventListener('click',()=>{miss.forEach(id=>sel.push(id));Object.entries(S.lastQ.skip||{}).forEach(([k,v])=>{if(miss.includes(k)&&v)qsk[k]=v});draw();upd();drawLast()});
+  box.querySelector('[data-a=lqdel]').onclick=()=>{if(!confirm('Liste der letzten Boote vergessen?'))return;delete S.lastQ;save();drawLast()}};
+ drawLast();const upd0=upd;
  app.querySelector('[data-a=go]').onclick=()=>{if(!sel.length)return;
   const N={id:uid(),quick:1,name:($('#qn').value.trim()||'Training '+dateDe(todayIso())),venue:$('#qv').value.trim(),date:todayIso(),end:'',ro:'',d1:4,d2:8,de:8,entries:[...sel],skip:Object.fromEntries(Object.entries(qsk).filter(([k])=>sel.includes(k))),races:[{id:uid(),f:[],t:{},c:{},r:{}}]};
-  S.regattas.push(N);S.cur=N.id;save();ui.qs=[];ui.qsk={};ui.qn='';ui.qv='';ui.pq='';location.hash='#wettfahrt'};
+  S.lastQ={ids:[...sel],skip:{...N.skip}};S.regattas.push(N);S.cur=N.id;save();ui.qs=[];ui.qsk={};ui.qn='';ui.qv='';ui.pq='';location.hash='#wettfahrt'};
 }
 
 /* ---------- Wettfahrt ---------- */
@@ -704,6 +748,7 @@ function vRace(){
  <span class="sp"></span><button class="btn warm" data-a="timer">⏱ Starttimer</button><button class="btn ghost" data-a="undo" ${canUndo?'':'disabled'}>↶ Rückgängig</button><button class="btn ghost ico" data-a="more" aria-label="Weitere Aktionen">⋯</button><button class="btn" data-a="add">+ Neue Wettfahrt</button></div>
  <div class="race"><section class="finbox"><div class="boxh" style="--c:#B6FF3B"><h3>Im Ziel</h3><span>${fin.length} von ${N}</span></div>
  ${REC.mr&&REC.raceId===r.id?`<button class="recb" data-a="recstop"><i></i>Zielaufnahme läuft <span id="recT">${mmss((Date.now()-REC.t0)/1000)}</span> · Stopp</button>`:REC.have.has(r.id)?`<div class="recrow"><button class="btn ghost sm" data-a="recplay">▶ Zielaufnahme</button><button class="btn danger sm" data-a="recdel">Aufnahme löschen</button></div>`:S.recOff?'':`<p class="rechint">🎙 Zielaufnahme startet automatisch mit dem ersten Boot im Ziel.</p>`}
+ ${fin.length?'':`<button class="fhb" data-a="fh" aria-pressed="${firstHorn()}">📣 Tuut, wenn das erste Boot im Ziel ist: <b>${firstHorn()?'an':'aus'}</b></button>`}
  <ol class="fin" id="fin">${fin.map((b,i)=>{const p=pts[b.id],rd=r.r[b.id];let g=i;while(g>0&&r.t[fin[g].id])g--;return `<li data-b="${b.id}"><span class="pl">${g+1}${p.tie?'=':''}</span>${chip(b)}<button class="nmx" data-fb="${b.id}">${esc(b.name)}</button><span class="pts">${rd?'RDG ':''}${fmt(p.p)} P.</span><button class="hdl" aria-label="Verschieben">≡</button></li>`}).join('')||'<li class="empty" style="display:block">Noch kein Boot im Ziel.<br>Tippe die Kacheln in der Reihenfolge des Zieldurchgangs.</li>'}</ol>
  ${coded.length?`<div class="coded">${coded.map(b=>`<button class="cchip" data-cb="${b.id}">${chip(b)}<i>${esc(r.c[b.id])}</i> ${fmt(pts[b.id].p)} P.</button>`).join('')}</div>`:''}</section>
  <section><div class="boxh" style="--c:#3EF0FF"><h3>Zieldurchgang antippen</h3><span>${open.length?open.length+' noch auf dem Wasser':'alle mit Ergebnis'}</span></div>
@@ -715,6 +760,7 @@ function vRace(){
  <p class="hint">Antippen = im Ziel · Lange drücken = DNS, DNF, OCS … · Graue Kachel oder Zeile in „Im Ziel“ antippen = OCS, DSQ usw. nachtragen · Zeile lange drücken, bis sie pink wird = verschieben</p></section></div>`;
  const go=d=>{ui.ri[R.id]=ri+d;vRace()};
  app.querySelector('[data-a=timer]').onclick=()=>openTimer();
+ app.querySelector('[data-a=fh]')?.addEventListener('click',()=>{try{localStorage.setItem('zs-firsthorn',firstHorn()?'0':'1')}catch(e){}if(firstHorn()){try{ac().resume()}catch(e){}tone('hornl')}vRace()});
  app.querySelector('[data-a=prev]').onclick=()=>go(-1);
  app.querySelector('[data-a=next]').onclick=()=>go(1);
  app.querySelector('[data-a=undo]').onclick=()=>{const h=ui.hist[R.id];if(!h?.length)return;R.races=JSON.parse(h.pop());if(ui.ri[R.id]>=R.races.length)ui.ri[R.id]=R.races.length-1;save();vRace();toast('Rückgängig gemacht')};
@@ -724,6 +770,7 @@ function vRace(){
   if(lastOpen.length&&used(r))sheet(`<h2>Noch ${lastOpen.length} Boot${lastOpen.length>1?'e':''} ohne Ergebnis</h2><p class="sub">${lastOpen.map(b=>'MC '+esc(b.nr)).join(', ')}</p><div class="opts"><button class="opt" data-c="DNF"><b>Als DNF werten</b><span>gestartet, nicht im Ziel</span></button><button class="opt" data-c="DNC"><b>Als DNC werten</b><span>nicht am Start</span></button><button class="opt" data-c=""><b>Offen lassen</b><span>zählt bis dahin wie DNC</span></button></div><div class="acts"><button class="btn ghost" data-x="no">Abbrechen</button></div>`,
    s=>{s.querySelector('[data-x=no]').onclick=closeSheet;s.querySelectorAll('[data-c]').forEach(o=>o.onclick=()=>{closeSheet();pushHist(R);if(o.dataset.c)lastOpen.forEach(b=>r.c[b.id]=o.dataset.c);R.races.push({id:uid(),f:[],t:{},c:{},r:{}});ui.ri[R.id]=R.races.length-1;save();vRace()})});
   else doAdd()};
+ TM.raceNo=()=>(ri===R.races.length-1&&used(r))?R.races.length+1:ri+1;
  ui.autoNew=()=>{if(ri!==R.races.length-1||!used(r))return 0;pushHist(R);R.races.push({id:uid(),f:[],t:{},c:{},r:{}});ui.ri[R.id]=R.races.length-1;save();vRace();return R.races.length};
  app.querySelector('[data-a=add]').onclick=add;app.querySelector('[data-a=add2]')?.addEventListener('click',add);
  app.querySelector('[data-a=more]').onclick=()=>sheet(`<h2>Wettfahrt ${ri+1}</h2><p class="sub">${fin.length} im Ziel · ${coded.length} mit Code · ${open.length} offen</p><div class="opts">
@@ -745,7 +792,7 @@ function vRace(){
   if(t.classList.contains('cdd')){codeSheet(R,r,b);return}
   if(t.classList.contains('done')){finSheet(R,r,b);return}
   if(Date.now()<(ui.lock||0))return; ui.lock=Date.now()+450;
-  if(r.f.includes(id))return;const first=!r.f.some(x=>R.entries.includes(x));mut(R,()=>{r.f.push(id);delete r.c[id]});if(first)startRec(r.id);navigator.vibrate?.(10)});
+  if(r.f.includes(id))return;const first=!r.f.some(x=>R.entries.includes(x));mut(R,()=>{r.f.push(id);delete r.c[id]});if(first){startRec(r.id);if(firstHorn()){try{ac().resume()}catch(e){}tone('hornl')}}navigator.vibrate?.(10)});
  app.querySelectorAll('#fin li[data-b]').forEach(x=>x.onclick=()=>{if(ui.noClick)return;finSheet(R,r,bR(R,x.dataset.b))});
  app.querySelectorAll('[data-cb]').forEach(x=>x.onclick=()=>codeSheet(R,r,bR(R,x.dataset.cb)));
  dragList(app.querySelector('#fin'),R,r);
@@ -906,14 +953,18 @@ function vLabel(v,all){const twins=all.filter(x=>x.name===v.name);if(twins.lengt
 function pickVoice(){const v=deVoices();const saved=(()=>{try{return localStorage.getItem('zs-voice')}catch(e){return null}})();
  TM.voice=v.find(x=>vKey(x)===saved)||v.find(x=>x.name===saved)||v.find(x=>/premium|enhanced|erweitert|natural|neural/i.test(x.name))||v.find(x=>/anna|helena|petra|markus|google/i.test(x.name))||v[0]||null}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
-function say(t){try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(TM.voice)u.voice=TM.voice;u.rate=1;u.pitch=1;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
+const sayRace=()=>{try{return localStorage.getItem('zs-raceno')!=='0'}catch(e){return true}};
+const numWord=n=>['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf'][n]||String(n);
+const firstHorn=()=>{try{return localStorage.getItem('zs-firsthorn')!=='0'}catch(e){return true}};
+function say(t,lang){try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(TM.voice)u.voice=TM.voice;
+ if(lang==='en'){u.lang='en-GB';let ev=[];try{ev=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){}u.voice=ev.find(v=>/en.(NZ|GB|AU)/i.test(v.lang)&&/premium|enhanced/i.test(v.voiceURI+v.name))||ev.find(v=>/en.(NZ|GB|AU)/i.test(v.lang))||ev[0]||null}u.rate=1;u.pitch=1;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
 function unlockSpeech(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='de-DE';speechSynthesis.speak(u)}catch(e){}}
 /* --- Audio-Uhr --- */
 function ac(){return TM.ac||(TM.ac=new (window.AudioContext||window.webkitAudioContext)())}
 function tone(kind,when){try{const a=ac(),t=when??a.currentTime,g=a.createGain();
- const sp={tick:[.09,1320,'sine',.35],short:[.22,1046,'sine',.4],long:[.9,784,'triangle',.45],horn:[.75,440,'sawtooth',.26]}[kind];
- let out=g;if(kind==='horn'){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;g.connect(lp);out=lp}out.connect(a.destination);
- const fq=kind==='horn'?[440,554,659]:[sp[1]];fq.forEach(f=>{const o=a.createOscillator();o.type=kind==='horn'?'sawtooth':sp[2];o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+sp[0]+.05);TM.nodes.push(o)});
+ const sp={tick:[.09,1320,'sine',.35],short:[.22,1046,'sine',.4],long:[.9,784,'triangle',.45],horn:[.75,440,'sawtooth',.26],hornl:[1.4,440,'sawtooth',.28]}[kind];const isH=kind==='horn'||kind==='hornl';
+ let out=g;if(isH){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;g.connect(lp);out=lp}out.connect(a.destination);
+ const fq=isH?[440,554,659]:[sp[1]];fq.forEach(f=>{const o=a.createOscillator();o.type=isH?'sawtooth':sp[2];o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+sp[0]+.05);TM.nodes.push(o)});
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(sp[3],t+.01);g.gain.setValueAtTime(sp[3],t+sp[0]-.04);g.gain.linearRampToValueAtTime(0,t+sp[0]);return sp[0]}catch(e){return 0}}
 function playClip(id,when){const c=TM.bufs[id];if(!c)return 0;try{const a=ac(),s=a.createBufferSource();s.buffer=c.buf;const g=a.createGain();g.gain.value=1.6;s.connect(g).connect(a.destination);s.start(when??a.currentTime,c.off,c.dur);TM.nodes.push(s);return c.dur}catch(e){return 0}}
 const hasClip=id=>!!TM.bufs[id];
@@ -962,15 +1013,44 @@ function schedule(){const a=ac();const base=TM.base;TM.nodes=[];const past=w=>w<
   else if(kind==='horn'){if(hasClip('0')){playClip('0',when);tone('horn',when+TM.bufs['0'].dur+.05)}else tone('horn',when)}
   else{if(hasClip(cid))playClip(cid,when);else tone(kind,when)}}}
 function stopNodes(){TM.nodes.forEach(n=>{try{n.stop()}catch(e){}});TM.nodes=[]}
+/* Vorlauf: Zeit zum Umbauen o. ä., danach startet die Sequenz automatisch */
+const PRE_DEF={min:1,lines:[{auto:1,at:'start',lang:'de',t:''}]};
+function preCfg(){try{const c=JSON.parse(localStorage.getItem('zs-pre')||'null');if(c&&Array.isArray(c.lines))return c}catch(e){}return JSON.parse(JSON.stringify(PRE_DEF))}
+function preSave(c){try{localStorage.setItem('zs-pre',JSON.stringify(c))}catch(e){}}
+const preWord=m=>({1:'einer Minute',2:'zwei Minuten',3:'drei Minuten',5:'fünf Minuten'}[m]||m+' Minuten');
+const seqWord=l=>({120:'Zwei-Minuten',60:'Ein-Minuten',30:'Dreißig-Sekunden'}[l]||'');
+const preAuto=(m,l)=>`Achtung. In ${preWord(m)} beginnt die nächste ${seqWord(l)}-Startsequenz${TM.rn?` für Wettfahrt ${numWord(TM.rn)}`:''}.`;
+const lineText=(ln,m,l)=>ln.auto?preAuto(m,l):(ln.t||'').trim();
+const AT_OPTS=[['start','zu Beginn des Vorlaufs'],[240,'4:00 vor der Sequenz'],[180,'3:00 vor der Sequenz'],[120,'2:00 vor der Sequenz'],[60,'1:00 vor der Sequenz'],[30,'0:30 vor der Sequenz'],[15,'0:15 vor der Sequenz'],[10,'0:10 vor der Sequenz']];
+function openPreSheet(onDone){const c=preCfg();
+ const draw=sh=>{sh.innerHTML=`<h2>Vorlauf & Ansagen</h2><p class="muted">Gibt den Teilnehmern Zeit (z. B. zum Umbauen). Danach beginnt die gewählte Startsequenz automatisch – ohne erneut zu tippen.</p>
+ <div class="lab">Dauer des Vorlaufs</div><div class="seg">${[1,2,3,5].map(m=>`<button class="chipb" data-pm="${m}" aria-pressed="${c.min===m}">${m} min</button>`).join('')}</div>
+ <div class="lab">Ansagen im Vorlauf</div>
+ <div class="prel">${c.lines.map((ln,i)=>`<div class="prer" data-i="${i}"><input class="pt" value="${esc(lineText(ln,c.min,TM.len))}" placeholder="Text der Ansage" ${ln.auto?'title="passt sich automatisch an Vorlauf und Sequenz an"':''}>
+  <select class="pa">${AT_OPTS.filter(([v])=>v==='start'||v<c.min*60).map(([v,t])=>`<option value="${v}" ${String(ln.at)===String(v)?'selected':''}>${t}</option>`).join('')}</select>
+  <select class="pg"><option value="de" ${ln.lang!=='en'?'selected':''}>Deutsch</option><option value="en" ${ln.lang==='en'?'selected':''}>Englisch</option></select>
+  <button class="btn ghost sm" data-pp="${i}" aria-label="Probe">▶</button><button class="btn ghost sm" data-pd="${i}" aria-label="Löschen">✕</button>${ln.auto?'<small class="muted">automatischer Text</small>':''}</div>`).join('')||'<p class="muted">Keine Ansagen – nur ein kurzer Ton zu Beginn.</p>'}</div>
+ <div class="acts"><button class="btn ghost sm" data-pq="Boats in the water|en">+ „Boats in the water“</button><button class="btn ghost sm" data-pq="Boote ins Wasser|de">+ „Boote ins Wasser“</button><button class="btn ghost sm" data-pq="|de">+ Eigene Ansage</button>${c.lines.some(l=>l.auto)?'':'<button class="btn ghost sm" data-pq="AUTO">+ Automatische Ankündigung</button>'}</div>
+ <div class="acts"><button class="btn" data-pf>Fertig</button></div>`;
+  sh.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{c.min=+b.dataset.pm;c.lines.forEach(l=>{if(l.at!=='start'&&l.at>=c.min*60)l.at='start'});preSave(c);draw(sh)});
+  sh.querySelectorAll('.prer').forEach(r=>{const ln=c.lines[+r.dataset.i];
+   r.querySelector('.pt').oninput=e=>{const v=e.target.value;if(ln.auto&&v!==preAuto(c.min,TM.len)){ln.auto=0}ln.t=v;preSave(c)};
+   r.querySelector('.pa').onchange=e=>{ln.at=e.target.value==='start'?'start':+e.target.value;preSave(c)};
+   r.querySelector('.pg').onchange=e=>{ln.lang=e.target.value;preSave(c)}});
+  sh.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{unlockSpeech();const ln=c.lines[+b.dataset.pp];tone('short');setTimeout(()=>say(lineText(ln,c.min,TM.len),ln.lang),260)});
+  sh.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{c.lines.splice(+b.dataset.pd,1);preSave(c);draw(sh)});
+  sh.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const q=b.dataset.pq;if(q==='AUTO')c.lines.unshift({auto:1,at:'start',lang:'de',t:''});else{const [t,lang]=q.split('|');c.lines.push({t,lang,at:c.min>1?60:30})}preSave(c);draw(sh);if(q==='|de')sh.querySelector('.prer:last-child .pt')?.focus()});
+  sh.querySelector('[data-pf]').onclick=()=>{closeSheet();onDone&&onDone()}};
+ sheet('',draw)}
 function openTimer(){
  unlockSpeech();try{ac().resume()}catch(e){}
  if(TM.vmode==='jk')loadJK();
  const b=document.createElement('div');b.className='tm';
- b.innerHTML=`<div class="tmh"><b>Starttimer</b><span>RRS Anhang E · Ton über den verbundenen Lautsprecher</span><b class="clk" id="clk"></b><button class="btn ghost" data-t="x">Schließen</button></div>
+ b.innerHTML=`<div class="tmh"><b>Starttimer</b><span id="tmrn">RRS Anhang E · Ton über den verbundenen Lautsprecher</span><b class="clk" id="clk"></b><button class="btn ghost" data-t="x">Schließen</button></div>
  <div class="tml" role="group" aria-label="Länge">${[[120,'2:00 Regel'],[60,'1:00'],[30,'0:30 Training']].map(([v,l])=>`<button class="chipb" data-l="${v}" aria-pressed="${TM.len===v}">${l}</button>`).join('')}</div>
  <div class="tmgrid"><div class="tmleft"><div class="poles" id="poles">${['K','P','SIG'].map(k=>`<div class="pole" data-p="${k}"><div class="fl2"></div></div>`).join('')}</div>
  <div class="tmd" id="tmd">${mmss(TM.len)}</div><div class="tms" id="tms">Bereit</div>
- <div class="tma"><button class="btn tmgo" data-t="go">Start</button></div></div>
+ <div class="tma"><button class="btn tmgo" data-t="go">Start</button><button class="btn ghost tmpre" data-t="pre"></button><button class="btn ghost ico" data-t="preset" aria-label="Vorlauf einstellen">⚙</button></div></div>
  <div class="plan"><div class="planh">Ablauf <span id="pst"></span></div><ol id="plan"></ol></div></div>
  <div class="tmsig">${['X','S1','AP','N'].map(k=>`<button class="sig" data-s="${k}">${FLAG[k]}<span>${FNAME[k]}</span></button>`).join('')}</div>
  <div class="tmv" id="tmv"></div>
@@ -982,15 +1062,17 @@ function openTimer(){
  const drawVoice=()=>{const vs=deVoices();tv.innerHTML=`<label>Ansage <select id="tvm"><option value="std" ${TM.vmode!=='jk'?'selected':''}>Standard (Töne + Stimme)</option><option value="jk" ${TM.vmode==='jk'?'selected':''}>${JKNAME}</option></select></label>
   <span class="vbadge">${TM.vmode==='jk'?'O-Ton':nClips()?`Eigene Ansagen: ${nClips()} von ${CLIPS.length}`:'Gerätestimme'}</span>
   ${vs.length&&TM.vmode!=='jk'?`<label>Gerätestimme <select id="tvo">${vs.map(v=>`<option value="${esc(vKey(v))}" ${TM.voice&&vKey(TM.voice)===vKey(v)?'selected':''}>${esc(vLabel(v,vs))}</option>`).join('')}</select></label>`:''}
+  <label class="rnchk"><input type="checkbox" id="trn" ${sayRace()?'checked':''}> Wettfahrt-Nr. ansagen</label>
   <button class="btn ghost sm" data-t="test">Probe hören</button><button class="btn sm" data-t="rec">🎙 Eigene Ansagen …</button>`;
   tv.querySelector('#tvm').onchange=async e=>{TM.vmode=e.target.value;try{localStorage.setItem('zs-vmode',TM.vmode)}catch(er){}if(TM.vmode==='jk'){try{ac().resume()}catch(er){}await loadJK()}drawVoice();drawPlan()};
+  tv.querySelector('#trn').onchange=e=>{try{localStorage.setItem('zs-raceno',e.target.checked?'1':'0')}catch(er){}TM.rnLbl?.()};
   tv.querySelector('#tvo')?.addEventListener('change',e=>{TM.voice=deVoices().find(v=>vKey(v)===e.target.value)||TM.voice;try{localStorage.setItem('zs-voice',vKey(TM.voice))}catch(er){}});
   tv.querySelector('[data-t=test]').onclick=async()=>{try{ac().resume()}catch(e){}unlockSpeech();if(TM.vmode==='jk'){await loadJK();playJK('60',ac().currentTime+.1);return}const d0=tone('long');if(hasClip('60'))playClip('60',ac().currentTime+d0+.05);else setTimeout(()=>say('Vorbereitungssignal. Noch eine Minute.'),950)};
   tv.querySelector('[data-t=rec]').onclick=()=>openRecorder(drawVoice)};
  drawVoice();try{speechSynthesis.addEventListener?.('voiceschanged',drawVoice)}catch(e){}
  const PLAN=()=>TM.vmode==='jk'?[[120,'Der Start erfolgt in 2 Minuten','Klassenflagge hoch'],[90,'Noch 1 Minute 30','Ansage'],[60,'Noch 1 Minute','P hoch'],[50,'50 Sekunden','Ansage'],[40,'40 Sekunden','Ansage'],[30,'30 Sekunden','Ansage'],[20,'20 Sekunden','Ansage'],[15,'15 Sekunden','Ansage'],[10,'10 … 1','jede Sekunde'],[0,'Start','Flaggen runter · Horn']].filter(x=>x[0]<=TM.len):[[120,'Ankündigung','Klassenflagge hoch · langer Ton'],[60,'Vorbereitung','P hoch · langer Ton'],[50,'50 Sekunden','kurzer Ton'],[40,'40 Sekunden','kurzer Ton'],[30,'30 Sekunden','kurzer Ton'],[20,'20 Sekunden','kurzer Ton'],[10,'10 … 1','jede Sekunde'],[0,'Start','Flaggen runter · Horn']].filter(x=>x[0]<=TM.len);
  const drawPlan=()=>{pl.innerHTML=PLAN().map(([k,t,x])=>`<li data-k="${k}"><b>${mmss(k)}</b><span>${t}<small>${x}</small></span><i></i></li>`).join('')};drawPlan();
- const poles=rem=>{const up={K:TM.run&&rem>0&&!TM.flag,P:TM.run&&rem>0&&rem<=60&&!TM.flag,SIG:!!TM.flag};
+ const poles=rem=>{const up={K:TM.run&&rem>0&&rem<=TM.len+.5&&!TM.flag,P:TM.run&&rem>0&&rem<=60&&!TM.flag,SIG:!!TM.flag};
   b.querySelectorAll('.pole').forEach(p=>{const k=p.dataset.p,f=p.firstChild,key=k==='SIG'?TM.flag:k;
    if(key&&f.dataset.f!==key){f.innerHTML=FLAG[key]+`<span>${FNAME[key]}</span>`;f.dataset.f=key}p.classList.toggle('up',up[k])})};
  const flags=rem=>{poles(rem);clk.textContent=hhmmss(Date.now());
@@ -999,26 +1081,34 @@ function openTimer(){
    li.lastChild.textContent=TM.run?hhmmss(TM.e0+(TM.len-k)*1000):'';if(!dn&&!next&&TM.run)next=li});next?.classList.add('next')};
  const remNow=()=>TM.len-(performance.now()-TM.t0)/1000;
  const fmtT=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
- const paint=()=>{gb.textContent=TM.run?'Stopp':'Start';gb.classList.toggle('on',TM.run);
+ const paint=()=>{gb.textContent=TM.run?'Stopp':'Start';TM.prLbl?.();if(!TM.run)TM.rnLbl?.();gb.classList.toggle('on',TM.run);
   if(!TM.run){d.textContent=mmss(TM.len);d.className='tmd';st.textContent=TM.lastStart?`Gestartet um ${fmtT(TM.lastStart)} – bereit für die nächste Sequenz`:'Bereit';flags(TM.len);return}
   const rem=remNow();
   if(TM.sched&&TM.ac&&TM.ac.state!=='running'){try{TM.ac.resume()}catch(e){}}
+  const pr=rem-TM.len;
+  if(TM.pre&&TM.preL){TM.preL.forEach((ln,i)=>{const k='p'+i;if(TM.done.has(k))return;const at=ln.at==='start'?TM.pre:+ln.at;
+   if(pr<=at+.05){TM.done.add(k);if(pr>at-1.5){const tx=lineText(ln,TM.preMin,TM.len);tone('short');if(tx)setTimeout(()=>say(tx,ln.lang),260)}}});
+   if(!TM.done.has('p0t')&&pr<=TM.pre){TM.done.add('p0t');if(!TM.preL.some(l=>l.at==='start'))tone('short')}}
+  if(pr>0){d.textContent=mmss(Math.ceil(pr));d.className='tmd pre';st.textContent='Vorlauf – danach beginnt die Startsequenz';flags(999);return}
   if(rem>0){d.textContent=mmss(Math.ceil(rem));d.className='tmd'+(rem<=10?' hot':'');st.textContent='bis zum Start'}
   else{d.textContent='Start';d.className='tmd race';st.textContent='Gestartet um '+fmtT(TM.e0+TM.len*1000)}
   flags(rem);
   if(rem<=-3){TM.lastStart=TM.e0+TM.len*1000;TM.run=false;clearInterval(TM.iv);TM.done.clear();TM.wl?.release?.().catch(()=>{});TM.wl=null;paint();return}
+  if(jkOn()&&TM.rn&&!TM.done.has('jw')){const f=Object.values(TM.jk).filter(c=>-c.t<=TM.len).sort((a,b)=>a.t-b.t)[0];if(f){const at=-f.t-(f.buf.duration-f.lead)-.25;if(rem<=at){TM.done.add('jw');if(rem>at-2)say(`Wettfahrt ${numWord(TM.rn)}.`)}}}
   if(jkOn()){if(!TM.sched&&TM.ac?.state==='running'){for(const [id,c] of Object.entries(TM.jk)){const k='j'+id;if(-c.t>TM.len||TM.done.has(k))continue;if(rem<=-c.t+.15){TM.done.add(k);if(rem>-c.t-1)playJK(id,ac().currentTime+Math.max(0,rem+c.t))}}if(!TM.done.has('jh')&&rem<=-JKHORN+.15){TM.done.add('jh');tone('horn',ac().currentTime+Math.max(0,rem+JKHORN))}}return}
   /* Gerätestimme nur dort, wo keine eigene Aufnahme da ist (Töne sind schon eingeplant) */
   for(const k of Object.keys(SEQ).map(Number)){if(k>TM.len||TM.done.has(k))continue;
    if(rem<=k){TM.done.add(k);if(rem<k-1.2)continue;const cid=k===TM.len&&k===30?'30L':String(k);const [kind,txt]=SEQ[k];
     if(!TM.sched){const d0=tone(kind==='horn'&&hasClip('0')?'tick':kind);if(hasClip(cid)){playClip(cid,ac().currentTime+(kind==='long'?d0+.05:0));continue}}
     if(hasClip(cid))continue;
-    setTimeout(()=>say(k===TM.len?FIRST[k]||txt:txt),kind==='long'?950:kind==='short'?240:kind==='horn'?800:0)}}};
- const stop=()=>{TM.run=false;TM.sched=false;clearInterval(TM.iv);TM.done.clear();stopNodes();try{speechSynthesis.cancel()}catch(e){}TM.wl?.release?.().catch(()=>{});TM.wl=null;TM.base=0;paint()};
- const go=async()=>{if(TM.run){stop();return}
-  const a=ac();let rp=null;try{rp=a.resume()}catch(e){}
+    setTimeout(()=>say(k===TM.len?(TM.rn?`Wettfahrt ${numWord(TM.rn)}. `:'')+(FIRST[k]||txt):txt),kind==='long'?950:kind==='short'?240:kind==='horn'?800:0)}}};
+ const stop=()=>{TM.run=false;TM.sched=false;TM.pre=0;clearInterval(TM.iv);TM.done.clear();stopNodes();try{speechSynthesis.cancel()}catch(e){}TM.wl?.release?.().catch(()=>{});TM.wl=null;TM.base=0;paint()};
+ const go=async(pre)=>{if(TM.run){stop();return}
+  const a=ac();let rp=null;try{rp=a.resume()}catch(e){}unlockSpeech();
+  TM.rn=sayRace()&&TM.raceNo?TM.raceNo():0;
+  const pc=preCfg();TM.pre=pre?pc.min*60:0;TM.preMin=pc.min;TM.preL=pre?pc.lines:null;
   TM.flag='';TM.run=true;TM.sched=false;TM.done.clear();TM.lastStart=0;
-  TM.t0=performance.now()+200;TM.e0=Date.now()+200;
+  TM.t0=performance.now()+200+TM.pre*1000;TM.e0=Date.now()+200+TM.pre*1000;
   clearInterval(TM.iv);TM.iv=setInterval(paint,40);paint();
   try{await Promise.race([rp,new Promise(r=>setTimeout(r,150))])}catch(e){}
   if(TM.run&&a.state==='running'&&performance.now()<TM.t0-20){TM.base=a.currentTime+(TM.t0-performance.now())/1000;schedule();TM.sched=true}
@@ -1032,7 +1122,10 @@ function openTimer(){
   paint()};
  b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{if(TM.run)return;TM.len=+x.dataset.l;TM.flag='';drawPlan();b.querySelectorAll('[data-l]').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));paint()});
  b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>sig(x.dataset.s));
- gb.onclick=go;
+ gb.onclick=()=>go(false);
+ const pb=b.querySelector('[data-t=pre]');TM.prLbl=()=>{pb.textContent=`⏳ Mit Vorlauf (${preCfg().min} min)`;pb.style.display=TM.run?'none':'';b.querySelector('[data-t=preset]').style.display=TM.run?'none':''};
+ pb.onclick=()=>go(true);
+ TM.rnLbl=()=>{const n=TM.run?TM.rn:(TM.raceNo?TM.raceNo():0);const el=b.querySelector('#tmrn');if(el)el.textContent=n?`Wettfahrt ${n}${sayRace()?' · Nummer wird angesagt':''}`:'RRS Anhang E · Ton über den verbundenen Lautsprecher'};TM.rnLbl();b.querySelector('[data-t=preset]').onclick=()=>openPreSheet(TM.prLbl);
  const key=e=>{if(e.key==='Escape'&&!document.querySelector('.rec'))close()};
  const close=()=>{removeEventListener('keydown',key);TM.go=TM.stop=null;b.remove()};
  TM.go=go;TM.stop=stop;
