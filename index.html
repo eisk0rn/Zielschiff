@@ -96,6 +96,7 @@ main{padding:clamp(14px,2vw,28px) max(4vw,16px) 120px;max-width:1400px;margin:0 
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:16px;padding:6px}
 .tile{position:relative;border:0;padding:0;border-radius:16px;overflow:hidden;background:var(--hull);display:grid;grid-template-rows:1fr auto;height:118px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 6px 16px rgba(20,27,43,.12);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .12s}
 .tile:active{transform:scale(.96)}
+#water .tile{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .sailp{background:#FBFAF6;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;border-bottom:1px solid rgba(0,0,0,.1)}
 .sailp small{font-size:11px;font-weight:800;color:#8A8F9A;letter-spacing:.06em}
 .tiles.fit .sailp small{font-size:clamp(8px,calc(var(--th)*.09),11px)}
@@ -576,7 +577,7 @@ function vRegatten(){
   <p class="note">Termine laut mini-cupper.org, Stand 03.12.2026. Fehlende Termine bitte unter Einstellungen nachtragen.</p></section>
  <section class="card"><h2>Daten sichern</h2><p class="muted" style="margin:6px 0 14px">Alles bleibt auf diesem Gerät und funktioniert ohne Internet. Speichere ab und zu eine Sicherung – damit kannst du die Daten auch auf ein anderes Tablet oder Handy übertragen.</p>
   <div class="acts"><button class="btn sm" data-a="backup">Sicherung speichern</button><button class="btn ghost sm" data-a="restore">Sicherung laden</button><button class="btn danger sm" data-a="reset">Zurücksetzen …</button></div>
-  <p class="note"><b>Version 06.12.2026 · 30</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
+  <p class="note"><b>Version 06.12.2026 · 32</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.r;save();render()});
  if(dmR){const tgt=new Date(dmR.date+'T10:00:00').getTime(),end=new Date((dmR.end||dmR.date)+'T18:00:00').getTime();
   const tick=()=>{const el=document.getElementById('dmn');if(!el){clearInterval(ui.dmIv);return}let d=(tgt-Date.now())/1000;
@@ -782,17 +783,14 @@ function vRace(){
    m('ins').onclick=()=>{closeSheet();mut(R,()=>R.races.splice(ri,0,{id:uid(),f:[],t:{},c:{},r:{}}))};
    m('rec').onclick=()=>{closeSheet();S.recOff=!S.recOff;save();if(S.recOff)stopRec();vRace()};
    m('del').onclick=()=>{closeSheet();mut(R,()=>{R.races.splice(ri,1);ui.ri[R.id]=Math.max(0,ri-1)});toast('Wettfahrt gelöscht – Rückgängig möglich')}});
- // Kacheln: tippen / lange drücken
- const water=app.querySelector('#water');let lp=null,fired=false;
- water.addEventListener('pointerdown',e=>{const t=e.target.closest('.tile:not(.done)');if(!t)return;fired=false;clearTimeout(lp);lp=setTimeout(()=>{fired=true;navigator.vibrate?.(15);codeSheet(R,r,bR(R,t.dataset.b))},480)});
- ['pointerup','pointercancel','pointerleave'].forEach(ev=>water.addEventListener(ev,()=>clearTimeout(lp)));
- water.addEventListener('contextmenu',e=>{const t=e.target.closest('.tile:not(.done)');if(!t)return;e.preventDefault();clearTimeout(lp);if(!fired){fired=true;codeSheet(R,r,bR(R,t.dataset.b))}});
- water.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;if(fired){fired=false;return}
-  const id=t.dataset.b,b=bR(R,id);
-  if(t.classList.contains('cdd')){codeSheet(R,r,b);return}
-  if(t.classList.contains('done')){finSheet(R,r,b);return}
-  if(Date.now()<(ui.lock||0))return; ui.lock=Date.now()+450;
-  if(r.f.includes(id))return;const first=!r.f.some(x=>R.entries.includes(x));mut(R,()=>{r.f.push(id);delete r.c[id]});if(first){startRec(r.id);if(firstHorn()){try{ac().resume()}catch(e){}tone('hornl')}}navigator.vibrate?.(10)});
+ // Kacheln: tippen / lange drücken – Auswertung über eigenen Pointer-Handler (siehe TAP), damit flüchtige Tipps nie verloren gehen
+ ui.tileLong=id=>{const t=app.querySelector(`#water .tile[data-b="${id}"]`);if(t&&!t.classList.contains('done'))codeSheet(R,r,bR(R,id))};
+ ui.tileTap=(id,t)=>{const b=bR(R,id);
+  if(t.classList.contains('done')||t.classList.contains('cdd')){if(performance.now()-(ui.finAt?.[id]||0)<900)return;t.classList.contains('cdd')?codeSheet(R,r,b):finSheet(R,r,b);return}
+  if(r.f.includes(id))return;const first=!r.f.some(x=>R.entries.includes(x));(ui.finAt=ui.finAt||{})[id]=performance.now();
+  mut(R,()=>{r.f.push(id);delete r.c[id]});if(first){startRec(r.id);if(firstHorn()){try{ac().resume()}catch(e){}tone('hornl')}}navigator.vibrate?.(10)};
+ app.querySelector('#water').addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
+ app.querySelector('#water').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;if(e.detail===0)ui.tileTap(t.dataset.b,t)});
  app.querySelectorAll('#fin li[data-b]').forEach(x=>x.onclick=()=>{if(ui.noClick)return;finSheet(R,r,bR(R,x.dataset.b))});
  app.querySelectorAll('[data-cb]').forEach(x=>x.onclick=()=>codeSheet(R,r,bR(R,x.dataset.cb)));
  dragList(app.querySelector('#fin'),R,r);
@@ -1014,32 +1012,33 @@ function schedule(){const a=ac();const base=TM.base;TM.nodes=[];const past=w=>w<
   else{if(hasClip(cid))playClip(cid,when);else tone(kind,when)}}}
 function stopNodes(){TM.nodes.forEach(n=>{try{n.stop()}catch(e){}});TM.nodes=[]}
 /* Vorlauf: Zeit zum Umbauen o. ä., danach startet die Sequenz automatisch */
-const PRE_DEF={min:1,lines:[{auto:1,at:'start',lang:'de',t:''}]};
-function preCfg(){try{const c=JSON.parse(localStorage.getItem('zs-pre')||'null');if(c&&Array.isArray(c.lines))return c}catch(e){}return JSON.parse(JSON.stringify(PRE_DEF))}
+const PRE_DEF={sec:10,lines:[{auto:1,at:'start',lang:'de',t:''}]};
+function preCfg(){try{const c=JSON.parse(localStorage.getItem('zs-pre')||'null');if(c&&Array.isArray(c.lines)){if(c.sec==null){c.sec=10;delete c.min}return c}}catch(e){}return JSON.parse(JSON.stringify(PRE_DEF))}
 function preSave(c){try{localStorage.setItem('zs-pre',JSON.stringify(c))}catch(e){}}
-const preWord=m=>({1:'einer Minute',2:'zwei Minuten',3:'drei Minuten',5:'fünf Minuten'}[m]||m+' Minuten');
+const preWord=x=>({10:'zehn Sekunden',30:'dreißig Sekunden',60:'einer Minute',120:'zwei Minuten',300:'fünf Minuten'}[x]||x+' Sekunden');
+const preLbl=x=>x<60?x+' s':x/60+' min';
 const seqWord=l=>({120:'Zwei-Minuten',60:'Ein-Minuten',30:'Dreißig-Sekunden'}[l]||'');
-const preAuto=(m,l)=>`Achtung. In ${preWord(m)} beginnt die nächste ${seqWord(l)}-Startsequenz${TM.rn?` für Wettfahrt ${numWord(TM.rn)}`:''}.`;
+const preAuto=(x,l)=>x<60?(TM.rn?`In ${preWord(x)} beginnt Wettfahrt ${numWord(TM.rn)}.`:`In ${preWord(x)} beginnt die nächste Startsequenz.`):`Achtung. In ${preWord(x)} beginnt die nächste ${seqWord(l)}-Startsequenz${TM.rn?` für Wettfahrt ${numWord(TM.rn)}`:''}.`;
 const lineText=(ln,m,l)=>ln.auto?preAuto(m,l):(ln.t||'').trim();
 const AT_OPTS=[['start','zu Beginn des Vorlaufs'],[240,'4:00 vor der Sequenz'],[180,'3:00 vor der Sequenz'],[120,'2:00 vor der Sequenz'],[60,'1:00 vor der Sequenz'],[30,'0:30 vor der Sequenz'],[15,'0:15 vor der Sequenz'],[10,'0:10 vor der Sequenz']];
 function openPreSheet(onDone){const c=preCfg();
  const draw=sh=>{sh.innerHTML=`<h2>Vorlauf & Ansagen</h2><p class="muted">Gibt den Teilnehmern Zeit (z. B. zum Umbauen). Danach beginnt die gewählte Startsequenz automatisch – ohne erneut zu tippen.</p>
- <div class="lab">Dauer des Vorlaufs</div><div class="seg">${[1,2,3,5].map(m=>`<button class="chipb" data-pm="${m}" aria-pressed="${c.min===m}">${m} min</button>`).join('')}</div>
+ <div class="lab">Dauer des Vorlaufs</div><div class="seg">${[10,30,60,120,300].map(x=>`<button class="chipb" data-pm="${x}" aria-pressed="${c.sec===x}">${preLbl(x)}</button>`).join('')}</div>
  <div class="lab">Ansagen im Vorlauf</div>
- <div class="prel">${c.lines.map((ln,i)=>`<div class="prer" data-i="${i}"><input class="pt" value="${esc(lineText(ln,c.min,TM.len))}" placeholder="Text der Ansage" ${ln.auto?'title="passt sich automatisch an Vorlauf und Sequenz an"':''}>
-  <select class="pa">${AT_OPTS.filter(([v])=>v==='start'||v<c.min*60).map(([v,t])=>`<option value="${v}" ${String(ln.at)===String(v)?'selected':''}>${t}</option>`).join('')}</select>
+ <div class="prel">${c.lines.map((ln,i)=>`<div class="prer" data-i="${i}"><input class="pt" value="${esc(lineText(ln,c.sec,TM.len))}" placeholder="Text der Ansage" ${ln.auto?'title="passt sich automatisch an Vorlauf und Sequenz an"':''}>
+  <select class="pa">${AT_OPTS.filter(([v])=>v==='start'||v<c.sec).map(([v,t])=>`<option value="${v}" ${String(ln.at)===String(v)?'selected':''}>${t}</option>`).join('')}</select>
   <select class="pg"><option value="de" ${ln.lang!=='en'?'selected':''}>Deutsch</option><option value="en" ${ln.lang==='en'?'selected':''}>Englisch</option></select>
   <button class="btn ghost sm" data-pp="${i}" aria-label="Probe">▶</button><button class="btn ghost sm" data-pd="${i}" aria-label="Löschen">✕</button>${ln.auto?'<small class="muted">automatischer Text</small>':''}</div>`).join('')||'<p class="muted">Keine Ansagen – nur ein kurzer Ton zu Beginn.</p>'}</div>
  <div class="acts"><button class="btn ghost sm" data-pq="Boats in the water|en">+ „Boats in the water“</button><button class="btn ghost sm" data-pq="Boote ins Wasser|de">+ „Boote ins Wasser“</button><button class="btn ghost sm" data-pq="|de">+ Eigene Ansage</button>${c.lines.some(l=>l.auto)?'':'<button class="btn ghost sm" data-pq="AUTO">+ Automatische Ankündigung</button>'}</div>
  <div class="acts"><button class="btn" data-pf>Fertig</button></div>`;
-  sh.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{c.min=+b.dataset.pm;c.lines.forEach(l=>{if(l.at!=='start'&&l.at>=c.min*60)l.at='start'});preSave(c);draw(sh)});
+  sh.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{c.sec=+b.dataset.pm;c.lines.forEach(l=>{if(l.at!=='start'&&l.at>=c.sec)l.at='start'});preSave(c);draw(sh)});
   sh.querySelectorAll('.prer').forEach(r=>{const ln=c.lines[+r.dataset.i];
-   r.querySelector('.pt').oninput=e=>{const v=e.target.value;if(ln.auto&&v!==preAuto(c.min,TM.len)){ln.auto=0}ln.t=v;preSave(c)};
+   r.querySelector('.pt').oninput=e=>{const v=e.target.value;if(ln.auto&&v!==preAuto(c.sec,TM.len)){ln.auto=0}ln.t=v;preSave(c)};
    r.querySelector('.pa').onchange=e=>{ln.at=e.target.value==='start'?'start':+e.target.value;preSave(c)};
    r.querySelector('.pg').onchange=e=>{ln.lang=e.target.value;preSave(c)}});
-  sh.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{unlockSpeech();const ln=c.lines[+b.dataset.pp];tone('short');setTimeout(()=>say(lineText(ln,c.min,TM.len),ln.lang),260)});
+  sh.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{unlockSpeech();const ln=c.lines[+b.dataset.pp];tone('short');setTimeout(()=>say(lineText(ln,c.sec,TM.len),ln.lang),260)});
   sh.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{c.lines.splice(+b.dataset.pd,1);preSave(c);draw(sh)});
-  sh.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const q=b.dataset.pq;if(q==='AUTO')c.lines.unshift({auto:1,at:'start',lang:'de',t:''});else{const [t,lang]=q.split('|');c.lines.push({t,lang,at:c.min>1?60:30})}preSave(c);draw(sh);if(q==='|de')sh.querySelector('.prer:last-child .pt')?.focus()});
+  sh.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const q=b.dataset.pq;if(q==='AUTO')c.lines.unshift({auto:1,at:'start',lang:'de',t:''});else{const [t,lang]=q.split('|');c.lines.push({t,lang,at:c.sec>30?30:'start'})}preSave(c);draw(sh);if(q==='|de')sh.querySelector('.prer:last-child .pt')?.focus()});
   sh.querySelector('[data-pf]').onclick=()=>{closeSheet();onDone&&onDone()}};
  sheet('',draw)}
 function openTimer(){
@@ -1087,26 +1086,26 @@ function openTimer(){
   if(TM.sched&&TM.ac&&TM.ac.state!=='running'){try{TM.ac.resume()}catch(e){}}
   const pr=rem-TM.len;
   if(TM.pre&&TM.preL){TM.preL.forEach((ln,i)=>{const k='p'+i;if(TM.done.has(k))return;const at=ln.at==='start'?TM.pre:+ln.at;
-   if(pr<=at+.05){TM.done.add(k);if(pr>at-1.5){const tx=lineText(ln,TM.preMin,TM.len);tone('short');if(tx)setTimeout(()=>say(tx,ln.lang),260)}}});
+   if(pr<=at+.05){TM.done.add(k);if(pr>at-1.5){const tx=lineText(ln,TM.preSec,TM.len);tone('short');if(tx)setTimeout(()=>say(tx,ln.lang),260)}}});
    if(!TM.done.has('p0t')&&pr<=TM.pre){TM.done.add('p0t');if(!TM.preL.some(l=>l.at==='start'))tone('short')}}
   if(pr>0){d.textContent=mmss(Math.ceil(pr));d.className='tmd pre';st.textContent='Vorlauf – danach beginnt die Startsequenz';flags(999);return}
   if(rem>0){d.textContent=mmss(Math.ceil(rem));d.className='tmd'+(rem<=10?' hot':'');st.textContent='bis zum Start'}
   else{d.textContent='Start';d.className='tmd race';st.textContent='Gestartet um '+fmtT(TM.e0+TM.len*1000)}
   flags(rem);
   if(rem<=-3){TM.lastStart=TM.e0+TM.len*1000;TM.run=false;clearInterval(TM.iv);TM.done.clear();TM.wl?.release?.().catch(()=>{});TM.wl=null;paint();return}
-  if(jkOn()&&TM.rn&&!TM.done.has('jw')){const f=Object.values(TM.jk).filter(c=>-c.t<=TM.len).sort((a,b)=>a.t-b.t)[0];if(f){const at=-f.t-(f.buf.duration-f.lead)-.25;if(rem<=at){TM.done.add('jw');if(rem>at-2)say(`Wettfahrt ${numWord(TM.rn)}.`)}}}
+  if(jkOn()&&TM.rn&&!TM.rnSaid&&!TM.done.has('jw')){const f=Object.values(TM.jk).filter(c=>-c.t<=TM.len).sort((a,b)=>a.t-b.t)[0];if(f){const at=-f.t-(f.buf.duration-f.lead)-.25;if(rem<=at){TM.done.add('jw');if(rem>at-2)say(`Wettfahrt ${numWord(TM.rn)}.`)}}}
   if(jkOn()){if(!TM.sched&&TM.ac?.state==='running'){for(const [id,c] of Object.entries(TM.jk)){const k='j'+id;if(-c.t>TM.len||TM.done.has(k))continue;if(rem<=-c.t+.15){TM.done.add(k);if(rem>-c.t-1)playJK(id,ac().currentTime+Math.max(0,rem+c.t))}}if(!TM.done.has('jh')&&rem<=-JKHORN+.15){TM.done.add('jh');tone('horn',ac().currentTime+Math.max(0,rem+JKHORN))}}return}
   /* Gerätestimme nur dort, wo keine eigene Aufnahme da ist (Töne sind schon eingeplant) */
   for(const k of Object.keys(SEQ).map(Number)){if(k>TM.len||TM.done.has(k))continue;
    if(rem<=k){TM.done.add(k);if(rem<k-1.2)continue;const cid=k===TM.len&&k===30?'30L':String(k);const [kind,txt]=SEQ[k];
     if(!TM.sched){const d0=tone(kind==='horn'&&hasClip('0')?'tick':kind);if(hasClip(cid)){playClip(cid,ac().currentTime+(kind==='long'?d0+.05:0));continue}}
     if(hasClip(cid))continue;
-    setTimeout(()=>say(k===TM.len?(TM.rn?`Wettfahrt ${numWord(TM.rn)}. `:'')+(FIRST[k]||txt):txt),kind==='long'?950:kind==='short'?240:kind==='horn'?800:0)}}};
+    setTimeout(()=>say(k===TM.len?(TM.rn&&!TM.rnSaid?`Wettfahrt ${numWord(TM.rn)}. `:'')+(FIRST[k]||txt):txt),kind==='long'?950:kind==='short'?240:kind==='horn'?800:0)}}};
  const stop=()=>{TM.run=false;TM.sched=false;TM.pre=0;clearInterval(TM.iv);TM.done.clear();stopNodes();try{speechSynthesis.cancel()}catch(e){}TM.wl?.release?.().catch(()=>{});TM.wl=null;TM.base=0;paint()};
  const go=async(pre)=>{if(TM.run){stop();return}
   const a=ac();let rp=null;try{rp=a.resume()}catch(e){}unlockSpeech();
   TM.rn=sayRace()&&TM.raceNo?TM.raceNo():0;
-  const pc=preCfg();TM.pre=pre?pc.min*60:0;TM.preMin=pc.min;TM.preL=pre?pc.lines:null;
+  const pc=preCfg();TM.pre=pre?pc.sec:0;TM.preSec=pc.sec;TM.preL=pre?pc.lines:null;TM.rnSaid=!!(pre&&TM.rn&&pc.lines.some(l=>l.auto));
   TM.flag='';TM.run=true;TM.sched=false;TM.done.clear();TM.lastStart=0;
   TM.t0=performance.now()+200+TM.pre*1000;TM.e0=Date.now()+200+TM.pre*1000;
   clearInterval(TM.iv);TM.iv=setInterval(paint,40);paint();
@@ -1123,7 +1122,7 @@ function openTimer(){
  b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{if(TM.run)return;TM.len=+x.dataset.l;TM.flag='';drawPlan();b.querySelectorAll('[data-l]').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));paint()});
  b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>sig(x.dataset.s));
  gb.onclick=()=>go(false);
- const pb=b.querySelector('[data-t=pre]');TM.prLbl=()=>{pb.textContent=`⏳ Mit Vorlauf (${preCfg().min} min)`;pb.style.display=TM.run?'none':'';b.querySelector('[data-t=preset]').style.display=TM.run?'none':''};
+ const pb=b.querySelector('[data-t=pre]');TM.prLbl=()=>{pb.textContent=`⏳ Mit Vorlauf (${preLbl(preCfg().sec)})`;pb.style.display=TM.run?'none':'';b.querySelector('[data-t=preset]').style.display=TM.run?'none':''};
  pb.onclick=()=>go(true);
  TM.rnLbl=()=>{const n=TM.run?TM.rn:(TM.raceNo?TM.raceNo():0);const el=b.querySelector('#tmrn');if(el)el.textContent=n?`Wettfahrt ${n}${sayRace()?' · Nummer wird angesagt':''}`:'RRS Anhang E · Ton über den verbundenen Lautsprecher'};TM.rnLbl();b.querySelector('[data-t=preset]').onclick=()=>openPreSheet(TM.prLbl);
  const key=e=>{if(e.key==='Escape'&&!document.querySelector('.rec'))close()};
@@ -1250,6 +1249,17 @@ async function playRec(id,btn){try{const v=await new Promise(async ok=>{const db
 
 render();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&window.top===window){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+/* TAP: robuste Zielkacheln – Druck und Loslassen werden selbst ausgewertet (auch wenn die Ansicht dazwischen neu gezeichnet wird) */
+let TAP=null;
+const tileAt=(x,y)=>document.elementFromPoint(x,y)?.closest?.('#water .tile');
+addEventListener('pointerdown',e=>{const t=e.target.closest?.('#water .tile');if(!t||(e.pointerType==='mouse'&&e.button!==0))return;clearTimeout(TAP?.lp);
+ const tp={id:t.dataset.b,x:e.clientX,y:e.clientY,pid:e.pointerId,long:false,mv:0};tp.lp=setTimeout(()=>{tp.long=true;navigator.vibrate?.(15);ui.tileLong?.(tp.id)},480);TAP=tp},true);
+addEventListener('pointermove',e=>{if(!TAP||e.pointerId!==TAP.pid)return;TAP.mv=Math.max(TAP.mv,Math.hypot(e.clientX-TAP.x,e.clientY-TAP.y));if(TAP.mv>28){clearTimeout(TAP.lp);TAP=null}},true);
+const tapEnd=(e,cancel)=>{const tp=TAP;if(!tp||e.pointerId!==tp.pid)return;TAP=null;clearTimeout(tp.lp);if(tp.long)return;
+ if(cancel&&tp.mv>12)return; // echtes Wischen/Scrollen
+ const t=tileAt(cancel?tp.x:e.clientX,cancel?tp.y:e.clientY);if(t&&t.dataset.b===tp.id){e.cancelable&&e.preventDefault();ui.tileTap?.(tp.id,t)}};
+addEventListener('pointerup',e=>tapEnd(e,false),true);
+addEventListener('pointercancel',e=>tapEnd(e,true),true);
 /* Clicker / Seitenwender: ▶ = Startsequenz, ◀ = Stopp */
 const CK_GO=['PageDown','ArrowRight','ArrowDown',' ','Enter'],CK_STOP=['PageUp','ArrowLeft','ArrowUp'];
 addEventListener('keydown',e=>{
