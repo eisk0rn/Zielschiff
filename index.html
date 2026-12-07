@@ -317,6 +317,18 @@ table.res{border-collapse:separate;border-spacing:0;width:100%;background:var(--
 [data-a=timer][data-st=run]{background:#141B2B;color:#3EF0FF;box-shadow:0 0 0 2px #3EF0FF inset}
 [data-a=timer][data-st=pre]{background:#141B2B;color:#B6FF3B;box-shadow:0 0 0 2px #B6FF3B inset}
 [data-a=timer][data-st=hot]{background:#FF2E88;color:#fff}
+.tiles.sm{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.tiles.sm .tile{height:86px;border-radius:13px}
+.tiles.sm .sailp b{font-size:28px}
+.tiles.sm .hullp{font-size:11px;padding:4px 5px;padding-bottom:10px!important}
+.tiles.sm .lb{font-size:9px}
+.tiles.sm .star{font-size:16px;top:3px;left:4px}.tiles.sm .star i{display:none}.tiles.sm .star.sm{font-size:11px;top:5px;left:6px}
+.tiles.sm .tile.sel::after{width:20px;height:20px;font-size:12px;top:4px;right:4px}
+.tiles.sm .tile.tyacht .hullp{padding-bottom:17px!important}
+.tiles.xs{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;width:100%;flex-basis:100%;padding:4px 0 0}
+.tiles.xs .tile{height:72px}
+.tiles.xs .sailp b{font-size:23px}
+.tiles.xs .hullp{font-size:10px}
 /* Vorlauf */
 .tmd.pre{color:#3EF0FF;text-shadow:0 0 34px rgba(62,240,255,.45)}
 :root[data-eff=light] .tmd.pre{color:#0A8FA0;text-shadow:none}
@@ -581,7 +593,7 @@ function vRegatten(){
   <p class="note">Termine laut mini-cupper.org, Stand 03.12.2026. Fehlende Termine bitte unter Einstellungen nachtragen.</p></section>
  <section class="card"><h2>Daten sichern</h2><p class="muted" style="margin:6px 0 14px">Alles bleibt auf diesem Gerät und funktioniert ohne Internet. Speichere ab und zu eine Sicherung – damit kannst du die Daten auch auf ein anderes Tablet oder Handy übertragen.</p>
   <div class="acts"><button class="btn sm" data-a="backup">Sicherung speichern</button><button class="btn ghost sm" data-a="restore">Sicherung laden</button><button class="btn danger sm" data-a="reset">Zurücksetzen …</button></div>
-  <p class="note"><b>Version 07.12.2026 · 33</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
+  <p class="note"><b>Version 07.12.2026 · 34</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.r;save();render()});
  if(dmR){const tgt=new Date(dmR.date+'T10:00:00').getTime(),end=new Date((dmR.end||dmR.date)+'T18:00:00').getTime();
   const tick=()=>{const el=document.getElementById('dmn');if(!el){clearInterval(ui.dmIv);return}let d=(tgt-Date.now())/1000;
@@ -669,7 +681,7 @@ function skipSheet(b,cur,onSave){
 }
 /* Auswahl-Kacheln mit Suche (Meldeliste + Schnellstart) */
 function picker(box,isSel,onTap,o={}){
- box.innerHTML=`<input type="search" class="srch" placeholder="Suchen: Segelnummer oder Name" value="${esc(ui.pq||'')}" aria-label="Boote suchen" autocomplete="off"><div class="tiles" style="margin-top:14px"></div>`;
+ box.innerHTML=`<input type="search" class="srch" placeholder="Suchen: Segelnummer oder Name" value="${esc(ui.pq||'')}" aria-label="Boote suchen" autocomplete="off"><div class="tiles sm" style="margin-top:14px"></div>`;
  const inp=box.firstChild,grid=box.lastChild;
  const draw=()=>{const q=(ui.pq||'').trim().toLowerCase();const bs=[...S.boats].sort(byNr).filter(b=>!q||String(b.nr).toLowerCase().startsWith(q)||b.name.toLowerCase().includes(q)||(b.club||'').toLowerCase().includes(q));
   const on=bs.filter(b=>isSel(b.id)),off=bs.filter(b=>!isSel(b.id));
@@ -724,8 +736,11 @@ function vQuick(){
  const drawLast=()=>{const L=(S.lastQ?.ids||[]).filter(id=>S.boats.some(b=>b.id===id));const box=$('#lastq');
   if(!L.length){box.innerHTML='';return}const miss=L.filter(id=>!sel.includes(id));
   const nrs=[...L].map(boat).sort(byNr).map(b=>b.nr);
-  box.innerHTML=`<div class="lastq"><div><b>Letzte Boote</b> · ${L.length}<small>${esc(nrs.join(' · '))}</small></div>
-   ${miss.length?`<button class="btn" data-a="lqadd">${miss.length===L.length?'Alle übernehmen':`+ ${miss.length} ergänzen`}</button>`:'<span class="muted">alle ausgewählt ✓</span>'}<button class="btn ghost sm" data-a="lqdel">Vergessen</button></div>`;
+  const lb=[...L].map(boat).sort(byNr);
+  box.innerHTML=`<div class="lastq"><div><b>Letzte Boote</b> · ${L.length}<small>einzeln antippen oder alle übernehmen</small></div>
+   ${miss.length?`<button class="btn" data-a="lqadd">${miss.length===L.length?'Alle übernehmen':`+ ${miss.length} ergänzen`}</button>`:'<span class="muted">alle ausgewählt ✓</span>'}<button class="btn ghost sm" data-a="lqdel">Vergessen</button>
+   <div class="tiles sm xs">${lb.map(b=>{const sk=sel.includes(b.id)?qsk[b.id]:S.lastQ.skip?.[b.id];return tileHtml(sk?{...b,name:sk}:b,`aria-pressed="${sel.includes(b.id)}"`,(sel.includes(b.id)?'sel':'off')+(sk?' skp':''))}).join('')}</div></div>`;
+  box.querySelectorAll('.xs .tile').forEach(t=>t.onclick=()=>{const id=t.dataset.b,k=sel.indexOf(id);if(k<0){sel.push(id);const v=S.lastQ.skip?.[id];if(v)qsk[id]=v}else sel.splice(k,1);draw();upd();drawLast()});
   box.querySelector('[data-a=lqadd]')?.addEventListener('click',()=>{miss.forEach(id=>sel.push(id));Object.entries(S.lastQ.skip||{}).forEach(([k,v])=>{if(miss.includes(k)&&v)qsk[k]=v});draw();upd();drawLast()});
   box.querySelector('[data-a=lqdel]').onclick=()=>{if(!confirm('Liste der letzten Boote vergessen?'))return;delete S.lastQ;save();drawLast()}};
  drawLast();const upd0=upd;
