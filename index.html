@@ -313,6 +313,10 @@ table.res{border-collapse:separate;border-spacing:0;width:100%;background:var(--
 .dmn em{font-style:normal;font-size:20px;font-weight:700;color:#FF4F9A;margin-left:6px}
 .dmt{display:flex;flex-direction:column;font-size:14px;color:#C9CEDD;margin-left:auto}.dmt b{color:#fff;font-size:17px}
 @media(max-width:640px){.dmt{margin-left:0}}
+[data-a=timer]{font-variant-numeric:tabular-nums;min-width:150px}
+[data-a=timer][data-st=run]{background:#141B2B;color:#3EF0FF;box-shadow:0 0 0 2px #3EF0FF inset}
+[data-a=timer][data-st=pre]{background:#141B2B;color:#B6FF3B;box-shadow:0 0 0 2px #B6FF3B inset}
+[data-a=timer][data-st=hot]{background:#FF2E88;color:#fff}
 /* Vorlauf */
 .tmd.pre{color:#3EF0FF;text-shadow:0 0 34px rgba(62,240,255,.45)}
 :root[data-eff=light] .tmd.pre{color:#0A8FA0;text-shadow:none}
@@ -577,7 +581,7 @@ function vRegatten(){
   <p class="note">Termine laut mini-cupper.org, Stand 03.12.2026. Fehlende Termine bitte unter Einstellungen nachtragen.</p></section>
  <section class="card"><h2>Daten sichern</h2><p class="muted" style="margin:6px 0 14px">Alles bleibt auf diesem Gerät und funktioniert ohne Internet. Speichere ab und zu eine Sicherung – damit kannst du die Daten auch auf ein anderes Tablet oder Handy übertragen.</p>
   <div class="acts"><button class="btn sm" data-a="backup">Sicherung speichern</button><button class="btn ghost sm" data-a="restore">Sicherung laden</button><button class="btn danger sm" data-a="reset">Zurücksetzen …</button></div>
-  <p class="note"><b>Version 06.12.2026 · 32</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
+  <p class="note"><b>Version 07.12.2026 · 33</b> – neue Version kommt automatisch beim nächsten Öffnen mit Internet.</p><p class="note">Wertung: Low-Point nach RRS Anhang A. Codes (DNS, DNF, OCS …) zählen Anzahl gemeldeter Boote + 1. Gleichstand nach A8.1 / A8.2.</p></section></div>`;
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.r;save();render()});
  if(dmR){const tgt=new Date(dmR.date+'T10:00:00').getTime(),end=new Date((dmR.end||dmR.date)+'T18:00:00').getTime();
   const tick=()=>{const el=document.getElementById('dmn');if(!el){clearInterval(ui.dmIv);return}let d=(tgt-Date.now())/1000;
@@ -1018,7 +1022,8 @@ function preSave(c){try{localStorage.setItem('zs-pre',JSON.stringify(c))}catch(e
 const preWord=x=>({10:'zehn Sekunden',30:'dreißig Sekunden',60:'einer Minute',120:'zwei Minuten',300:'fünf Minuten'}[x]||x+' Sekunden');
 const preLbl=x=>x<60?x+' s':x/60+' min';
 const seqWord=l=>({120:'Zwei-Minuten',60:'Ein-Minuten',30:'Dreißig-Sekunden'}[l]||'');
-const preAuto=(x,l)=>x<60?(TM.rn?`In ${preWord(x)} beginnt Wettfahrt ${numWord(TM.rn)}.`:`In ${preWord(x)} beginnt die nächste Startsequenz.`):`Achtung. In ${preWord(x)} beginnt die nächste ${seqWord(l)}-Startsequenz${TM.rn?` für Wettfahrt ${numWord(TM.rn)}`:''}.`;
+const sigWord=l=>({120:'das Ankündigungssignal',60:'das Vorbereitungssignal'}[l]||'die Dreißig-Sekunden-Sequenz');
+const preAuto=(x,l)=>`${x<60?'':'Achtung. '}In ${preWord(x)} kommt ${sigWord(l)}${TM.rn?` für Wettfahrt ${numWord(TM.rn)}`:''}.`;
 const lineText=(ln,m,l)=>ln.auto?preAuto(m,l):(ln.t||'').trim();
 const AT_OPTS=[['start','zu Beginn des Vorlaufs'],[240,'4:00 vor der Sequenz'],[180,'3:00 vor der Sequenz'],[120,'2:00 vor der Sequenz'],[60,'1:00 vor der Sequenz'],[30,'0:30 vor der Sequenz'],[15,'0:15 vor der Sequenz'],[10,'0:10 vor der Sequenz']];
 function openPreSheet(onDone){const c=preCfg();
@@ -1126,7 +1131,7 @@ function openTimer(){
  pb.onclick=()=>go(true);
  TM.rnLbl=()=>{const n=TM.run?TM.rn:(TM.raceNo?TM.raceNo():0);const el=b.querySelector('#tmrn');if(el)el.textContent=n?`Wettfahrt ${n}${sayRace()?' · Nummer wird angesagt':''}`:'RRS Anhang E · Ton über den verbundenen Lautsprecher'};TM.rnLbl();b.querySelector('[data-t=preset]').onclick=()=>openPreSheet(TM.prLbl);
  const key=e=>{if(e.key==='Escape'&&!document.querySelector('.rec'))close()};
- const close=()=>{removeEventListener('keydown',key);TM.go=TM.stop=null;b.remove()};
+ const close=()=>{removeEventListener('keydown',key);b.remove()};
  TM.go=go;TM.stop=stop;
  b.querySelector('[data-t=x]').onclick=close;addEventListener('keydown',key);
  if(TM.run){clearInterval(TM.iv);TM.iv=setInterval(paint,50)}paint();
@@ -1249,6 +1254,12 @@ async function playRec(id,btn){try{const v=await new Promise(async ok=>{const db
 
 render();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&window.top===window){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+/* Timer-Übersicht im Rennen: der Knopf „Starttimer“ zeigt die Zeit bis zum Start */
+setInterval(()=>{const bt=document.querySelector('[data-a=timer]');if(!bt)return;let t='⏱ Starttimer',c='';
+ if(TM.run){const rem=TM.len-(performance.now()-TM.t0)/1000,pr=rem-TM.len;
+  if(pr>0){t=`⏳ Vorlauf ${mmss(Math.ceil(pr))}`;c='pre'}else if(rem>0){t=`⏱ ${mmss(Math.ceil(rem))} bis Start`;c=rem<=10?'hot':'run'}else{t='⏱ Start!';c='hot'}}
+ else if(TM.lastStart&&Date.now()-TM.lastStart<3*3600e3){t=`⏱ Gestartet ${new Date(TM.lastStart).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`}
+ if(bt.textContent!==t)bt.textContent=t;if((bt.dataset.st||'')!==c){bt.dataset.st=c}},200);
 /* TAP: robuste Zielkacheln – Druck und Loslassen werden selbst ausgewertet (auch wenn die Ansicht dazwischen neu gezeichnet wird) */
 let TAP=null;
 const tileAt=(x,y)=>document.elementFromPoint(x,y)?.closest?.('#water .tile');
